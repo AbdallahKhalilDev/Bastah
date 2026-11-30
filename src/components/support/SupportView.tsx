@@ -3,27 +3,19 @@ import type { Dictionary } from '@/types/dictionary';
 
 import { AnimatePresence,motion } from 'framer-motion';
 import {
-ArrowLeft,
-ArrowRight,
 BadgeCheck,
-Banknote,
-Check,
-CheckCircle2,
 ChevronDown,
-Clock,
-Copy,
 FileText,
 HelpCircle,
 Mail,
 MessageCircle,
-Phone,
 RotateCcw,
 Search,
 ShieldCheck,
 X
 } from 'lucide-react';
 import { useMemo,useState } from 'react';
-import toast from 'react-hot-toast';
+import Link from 'next/link';
 
 interface SupportViewProps {
   dict: Dictionary;
@@ -40,17 +32,8 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
     return validTabs.includes(initialTab) ? initialTab : 'contact';
   });
 
-  // Contact Form State
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-    category: 'order'
-  });
-  const isSubmitting = false;
-  const [isSent, setIsSent] = useState(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim();
+  const contactEmail = supportEmail && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(supportEmail) ? supportEmail : null;
 
   // FAQ State
   const [faqSearch, setFaqSearch] = useState('');
@@ -82,30 +65,6 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
     });
   }, [faqItems, faqCategory, faqSearch]);
 
-  const handleCopy = async (text: string, key: string) => {
-    try { await navigator.clipboard.writeText(text); } catch { toast.error(isAr?'تعذر النسخ':'Unable to copy'); return; }
-    setCopiedKey(key);
-    toast.success(isAr ? 'تم النسخ إلى الحافظة' : 'Copied to clipboard');
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  const handleContactSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      toast.error(isAr ? 'يرجى تعبئة الحقول المطلوبة' : 'Please fill all required fields');
-      return;
-    }
-
-    toast.error(isAr ? 'خدمة الرسائل غير متاحة بعد. لم تُرسل الرسالة.' : 'Messaging is not available yet. Your message was not sent.');
-  };
-
-  const subjectPresets = [
-    { id: 'order', label: isAr ? 'استفسار عن طلب' : 'Order inquiry' },
-    { id: 'shop', label: isAr ? 'بخصوص متجر' : 'Shop issue' },
-    { id: 'seller', label: isAr ? 'الانضمام كتاجر' : 'Become a seller' },
-    { id: 'other', label: isAr ? 'موضوع آخر' : 'General' },
-  ];
-
   return (
     <div className="bg-gradient-to-b from-[#eaf1f8]/60 via-[#f8fafc] to-[#f8fafc] min-h-screen pt-12 pb-24 selection:bg-[#1a365d] selection:text-white">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
@@ -123,7 +82,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
             </span>
             <span className="text-xs font-bold text-[#1a365d] tracking-wide">
-              {isAr ? 'مركز الدعم والمساعدة • متاحون لخدمتك' : 'Customer Support • Ready to Help'}
+              {isAr ? 'بسطة' : 'Bastah'}
             </span>
           </motion.div>
 
@@ -202,269 +161,14 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
           </div>
         </div>
 
-        {/* TAB 1: CONTACT US */}
-        {activeTab === 'contact' && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
-          >
-            {/* Contact Channels (Cards) */}
-            <div className="lg:col-span-5 space-y-4">
-              
-              {/* Email Card */}
-              <div className="group bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(26,54,93,0.03)] hover:shadow-[0_12px_32px_rgba(26,54,93,0.08)] hover:-translate-y-0.5 transition-all duration-300">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-100/70 text-[#1a365d] flex items-center justify-center shadow-inner">
-                      <Mail className="w-6 h-6" strokeWidth={1.8} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">
-                        {t.contact?.emailLabel || (isAr ? 'البريد الإلكتروني' : 'Email Address')}
-                      </div>
-                      <a aria-disabled="true" className="font-extrabold text-[#1a365d] hover:text-[#2b4c7e] text-base sm:text-lg block transition-colors">
-                        support@bastah.com
-                      </a>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleCopy('support@bastah.com', 'email')}
-                    className="p-2.5 rounded-xl bg-gray-50 text-gray-400 hover:text-[#1a365d] hover:bg-gray-100 transition-all"
-                    title={isAr ? 'نسخ البريد' : 'Copy email'}
-                  >
-                    {copiedKey === 'email' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-                <p className="text-xs text-gray-500 mt-3 pt-3 border-t border-gray-50">
-                  {isAr ? 'الرد عادةً خلال 24 ساعة كحد أقصى' : 'Average reply time within 24 hours'}
-                </p>
-              </div>
-
-              {/* Phone / WhatsApp Card */}
-              <div className="group bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(26,54,93,0.03)] hover:shadow-[0_12px_32px_rgba(26,54,93,0.08)] hover:-translate-y-0.5 transition-all duration-300">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-100/70 text-emerald-700 flex items-center justify-center shadow-inner">
-                      <Phone className="w-6 h-6" strokeWidth={1.8} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">
-                        {t.contact?.phoneLabel || (isAr ? 'الهاتف المباشر والواتساب' : 'Phone & WhatsApp')}
-                      </div>
-                      <a aria-disabled="true" dir="ltr" className="font-extrabold text-[#1a365d] hover:text-emerald-700 text-base sm:text-lg block transition-colors">
-                        غير متاح / Not available
-                      </a>
-                    </div>
-                  </div>
-                  <button
-                    disabled
-                    className="p-2.5 rounded-xl bg-gray-50 text-gray-400 hover:text-emerald-700 hover:bg-emerald-50 transition-all"
-                    title={isAr ? 'نسخ الرقم' : 'Copy phone'}
-                  >
-                    {copiedKey === 'phone' ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-                <p className="text-xs text-gray-500 mt-3 pt-3 border-t border-gray-50">
-                  {isAr ? 'مكالمات ورسائل فورية طيلة أيام العمل' : 'Calls & messages during workdays'}
-                </p>
-              </div>
-
-              {/* Working Hours Card */}
-              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-[0_4px_24px_rgba(26,54,93,0.03)]">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-100/70 text-amber-700 flex items-center justify-center shadow-inner">
-                    <Clock className="w-6 h-6" strokeWidth={1.8} />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-0.5">
-                      {t.contact?.hoursLabel || (isAr ? 'ساعات العمل' : 'Operating Hours')}
-                    </div>
-                    <div className="font-extrabold text-[#1a365d] text-sm sm:text-base">
-                      {isAr ? 'الأحد – الخميس: ٩:٠٠ ص – ٥:٠٠ م' : 'Sun – Thu: 9:00 AM – 5:00 PM'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Cash On Delivery Assurance Box */}
-              <div className="relative overflow-hidden rounded-3xl p-6 bg-gradient-to-br from-[#1a365d] to-[#0f274a] text-white shadow-xl">
-                <div className="absolute top-0 right-0 -mr-6 -mt-6 w-32 h-32 bg-white/5 rounded-full blur-2xl"></div>
-                <div className="relative z-10 flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md text-amber-400 flex items-center justify-center shrink-0 border border-white/10">
-                    <Banknote className="w-6 h-6" strokeWidth={1.8} />
-                  </div>
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-300 px-2.5 py-0.5 rounded-full text-[11px] font-black uppercase tracking-wider mb-2">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      {isAr ? 'ضمان بسطة المالي' : 'Bastah Guarantee'}
-                    </div>
-                    <h4 className="text-base font-extrabold mb-1.5">
-                      {isAr ? 'الدفع نقداً عند الاستلام فقط' : '100% Cash On Delivery'}
-                    </h4>
-                    <p className="text-white/80 text-xs sm:text-sm leading-relaxed">
-                      {isAr
-                        ? 'لحمايتك، لا تطلب منصة بسطة أي بيانات بنكية أو بطاقات دفع إطلاقاً. تدفع قيمة مشترياتك نقداً للمتجر أو مندوب التوصيل بعد معاينة طلبك.'
-                        : 'For your security, Bastah never asks for card or bank details. You always pay cash directly to the merchant upon inspecting your delivery.'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Contact Form Container (Double-Bezel Card) */}
-            <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-10 border border-gray-100 shadow-[0_8px_30px_rgba(26,54,93,0.04)] relative">
-              
-              <div className="mb-8">
-                <h3 className="text-2xl font-black text-[#1a365d] tracking-tight mb-2">
-                  {t.contact?.title || (isAr ? 'أرسل لنا رسالة مباشرة' : 'Send us a message')}
-                </h3>
-                <p className="text-gray-500 text-sm font-medium">
-                  {t.contact?.subtitle || (isAr ? 'يسعدنا سماع استفساراتك واقتراحاتك وسيجيبك فريقنا في أقرب وقت.' : 'Fill out the form below and our team will get back to you shortly.')}
-                </p>
-              </div>
-
-              {isSent ? (
-                <motion.div 
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="bg-emerald-50/70 border border-emerald-200/80 rounded-3xl p-8 sm:p-12 text-center"
-                >
-                  <div className="w-16 h-16 rounded-3xl bg-emerald-500 text-white flex items-center justify-center mx-auto mb-5 shadow-lg shadow-emerald-500/30">
-                    <CheckCircle2 className="w-8 h-8" strokeWidth={2.5} />
-                  </div>
-                  <h4 className="text-2xl font-extrabold text-emerald-950 mb-2">
-                    {t.contact?.success || (isAr ? 'تم استلام رسالتك بنجاح!' : 'Your message has been sent!')}
-                  </h4>
-                  <p className="text-emerald-800 text-sm max-w-md mx-auto leading-relaxed mb-8">
-                    {isAr ? 'شكراً لتواصلك مع بسطة. رقم تذكرتك تم تسجيله وسيتواصل معك أحد مسؤولي خدمة العملاء عبر بريدك الإلكتروني.' : 'Thank you for reaching out. Our support team will review your message and reply via email.'}
-                  </p>
-                  <button
-                    onClick={() => setIsSent(false)}
-                    className="inline-flex items-center gap-2 bg-white text-emerald-900 border border-emerald-300/80 px-6 py-3 rounded-xl font-bold text-sm hover:bg-emerald-100/50 transition-all shadow-sm"
-                  >
-                    {isAr ? 'إرسال رسالة أخرى' : 'Send another message'}
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-6">
-                  <p role="status">{isAr ? 'نموذج التواصل غير متاح حالياً. لم يتم ربط خدمة استقبال الرسائل بعد.' : 'The contact form is currently unavailable. Message delivery has not been connected yet.'}</p>
-                  
-                  {/* Category Pills */}
-                  <div>
-                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2.5">
-                      {isAr ? 'نوع الاستفسار' : 'Inquiry Category'}
-                    </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {subjectPresets.map(preset => (
-                        <button
-                          type="button"
-                          key={preset.id}
-                          onClick={() => setFormData(prev => ({ ...prev, category: preset.id }))}
-                          className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all text-center ${
-                            formData.category === preset.id
-                              ? 'bg-[#1a365d] text-white border-[#1a365d] shadow-sm'
-                              : 'bg-gray-50 border-gray-200/80 text-gray-600 hover:bg-gray-100 hover:text-gray-900'
-                          }`}
-                        >
-                          {preset.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Name and Email */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-sm font-bold text-[#1a365d] mb-2">
-                        {t.contact?.name || (isAr ? 'الاسم الكامل' : 'Full Name')} <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                        placeholder={t.contact?.namePlaceholder || (isAr ? 'مثال: يوسف أحمد' : 'e.g. John Doe')}
-                        className="w-full bg-[#f8fafc] border border-gray-200 rounded-2xl px-4 py-3.5 text-gray-800 text-sm font-medium focus:outline-none focus:border-[#1a365d] focus:bg-white focus:ring-4 focus:ring-[#1a365d]/5 transition-all"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-[#1a365d] mb-2">
-                        {t.contact?.email || (isAr ? 'البريد الإلكتروني' : 'Email Address')} <span className="text-red-500">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={formData.email}
-                        onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                        placeholder={t.contact?.emailPlaceholder || 'name@example.com'}
-                        className="w-full bg-[#f8fafc] border border-gray-200 rounded-2xl px-4 py-3.5 text-gray-800 text-sm font-medium focus:outline-none focus:border-[#1a365d] focus:bg-white focus:ring-4 focus:ring-[#1a365d]/5 transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Subject */}
-                  <div>
-                    <label className="block text-sm font-bold text-[#1a365d] mb-2">
-                      {t.contact?.subject || (isAr ? 'عنوان الرسالة' : 'Subject')}
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.subject}
-                      onChange={(e) => setFormData(prev => ({ ...prev, subject: e.target.value }))}
-                      placeholder={t.contact?.subjectPlaceholder || (isAr ? 'موضوع المشكلة أو الاستفسار بالتفصيل' : 'Brief subject summary')}
-                      className="w-full bg-[#f8fafc] border border-gray-200 rounded-2xl px-4 py-3.5 text-gray-800 text-sm font-medium focus:outline-none focus:border-[#1a365d] focus:bg-white focus:ring-4 focus:ring-[#1a365d]/5 transition-all"
-                    />
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label className="block text-sm font-bold text-[#1a365d] mb-2">
-                      {t.contact?.message || (isAr ? 'نص الرسالة' : 'Message')} <span className="text-red-500">*</span>
-                    </label>
-                    <textarea
-                      required
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
-                      placeholder={t.contact?.messagePlaceholder || (isAr ? 'اكتب كل ما ترغب بمشاركته معنا...' : 'Describe how we can assist you...')}
-                      className="w-full bg-[#f8fafc] border border-gray-200 rounded-2xl p-4 text-gray-800 text-sm font-medium focus:outline-none focus:border-[#1a365d] focus:bg-white focus:ring-4 focus:ring-[#1a365d]/5 transition-all resize-none"
-                    />
-                  </div>
-
-                  {/* Submit Button (Button-in-Button Architecture) */}
-                  <div className="pt-2">
-                    <button
-                      type="submit"
-                      disabled title={isAr ? 'غير متاح حالياً' : 'Not available yet'}
-                      className="group w-full sm:w-auto bg-gradient-to-r from-[#1a365d] to-[#2b4c7e] text-white px-8 py-4 rounded-2xl font-extrabold text-sm hover:shadow-xl hover:shadow-[#1a365d]/20 hover:-translate-y-0.5 active:scale-[0.99] transition-all flex items-center justify-center gap-3 disabled:opacity-60"
-                    >
-                      {isSubmitting ? (
-                        <span>{t.contact?.sending || (isAr ? 'جارٍ الإرسال...' : 'Sending...')}</span>
-                      ) : (
-                        <>
-                          <span>{t.contact?.send || (isAr ? 'إرسال الرسالة الآن' : 'Send Message Now')}</span>
-                          <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-colors">
-                            {isAr ? (
-                              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-                            ) : (
-                              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                </form>
-              )}
-
-            </div>
-          </motion.div>
-        )}
+        {activeTab === 'contact' && <section className="mx-auto max-w-3xl space-y-4 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+          <h2 className="text-xl font-bold">{isAr ? 'التواصل واستعادة الحساب' : 'Contact and account recovery'}</h2>
+          <p>{isAr ? 'لاستعادة الحساب، تتحقق إدارة بسطة من هويتك قبل إعادة تعيين كلمة المرور. احتفظ بكلمة مرورك ولا ترسلها في الرسالة.' : 'For account recovery, a Bastah administrator verifies your identity before resetting your password. Keep your password private.'}</p>
+          {contactEmail ? <a className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-white" href={'mailto:' + contactEmail}><Mail size={18}/><bdi>{contactEmail}</bdi></a>
+            : <p className="rounded-xl bg-slate-50 p-3 text-muted">{isAr ? 'لم تُنشر قناة عامة لدعم الحسابات بعد.' : 'A public account support channel has not been published yet.'}</p>}
+          <p>{isAr ? 'للاستفسار عن طلب أو إرجاع سلعة، افتح تفاصيل الطلب للعثور على وسيلة اتصال المتجر عند توفرها.' : 'For an order or return inquiry, open the order details to find the store’s contact number when available.'}</p>
+          <Link href={'/' + lang + '/orders'} className="inline-block font-bold underline">{isAr ? 'فتح طلباتي' : 'View my orders'}</Link>
+        </section>}
 
         {/* TAB 2: FAQ */}
         {activeTab === 'faq' && (
@@ -605,7 +309,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
                     {isAr ? 'لم تجد الإجابة التي تبحث عنها؟' : "Didn't find what you need?"}
                   </h4>
                   <p className="text-white/80 text-sm font-medium">
-                    {isAr ? 'فريق الدعم متاح للمساعدة والرد على كافة الاستفسارات.' : 'Our customer support team is on standby to assist.'}
+                    {isAr ? 'راجع خيارات التواصل المتاحة.' : 'See available contact options.'}
                   </p>
                 </div>
               </div>
@@ -660,11 +364,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
                 </div>
               </div>
               <p className="text-gray-600 text-sm sm:text-base leading-relaxed pt-2 border-t border-gray-50">
-                {t.policies?.privacy?.content || (
-                  isAr 
-                    ? 'نحن في بسطة نحترم خصوصيتك ونلتزم بحماية بياناتك الشخصية. نجمع فقط المعلومات الضرورية لتشغيل الخدمة وتسهيل التواصل بينك وبين المتاجر المحلية. لا نشارك بياناتك أو نبيعها لأي طرف ثالث لأغراض دعائية. يحق لك في أي وقت طلب حذف حسابك وسجل طلباتك من خوادمنا بشكل كامل.'
-                    : 'At Bastah, we respect your privacy and are committed to protecting your personal data. We only collect the necessary information required to operate the service and connect you with local stores. We never sell your data to third parties. You may request full account deletion at any time.'
-                )}
+                {t.policies?.privacy?.content}
               </p>
             </div>
 
@@ -708,11 +408,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
                 </div>
               </div>
               <p className="text-gray-600 text-sm sm:text-base leading-relaxed pt-2 border-t border-gray-50">
-                {t.policies?.returns?.content || (
-                  isAr
-                    ? 'يحق للمشتري معاينة المنتج والتأكد من مطابقته للمواصفات قبل تسليم المبلغ للمندوب. في حال وجود أي عيب مصنعي أو اختلاف جوهري عن المعروض، يُمكنك رفض الاستلام أو طلب استبدال خلال 48 ساعة بالتنسيق مع المتجر. يتدخل فريق بسطة لحل أي نزاع يطرأ بين العميل والمتجر لضمان الإنصاف.'
-                    : 'Buyers have the right to inspect goods prior to payment. If an item is defective or significantly differs from description, you may refuse delivery or request an exchange within 48 hours. Bastah mediates any disputes to ensure fair resolution.'
-                )}
+                {t.policies?.returns?.content}
               </p>
             </div>
 

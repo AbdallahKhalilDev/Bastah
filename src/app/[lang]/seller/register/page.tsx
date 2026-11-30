@@ -44,7 +44,7 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                     description: value('description') || undefined, category: value('category') || undefined,
                 },
             });
-            router.replace('/' + lang + '/seller/dashboard?shop=' + encodeURIComponent(shopId));
+            router.replace('/' + lang + '/seller/products/new?shop=' + encodeURIComponent(shopId));
         } catch {
             setError(useAuthStore.getState().error || (ar ? 'تعذر إنشاء الحساب.' : 'Could not create the account.'));
             setPending(false);
@@ -67,6 +67,9 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                 <Store aria-hidden="true" strokeWidth={1.5} className="mb-4 size-10 rounded-xl bg-white/10 p-2.5 text-[#e4cb92]"/>
                 <h1 className="text-2xl font-extrabold leading-tight lg:text-4xl">{ar ? 'إنشاء حساب تاجر' : 'Create a seller account'}</h1>
                 <p className="mt-3 text-sm leading-6 text-blue-100">{ar ? 'أنشئ حسابك ومتجرك الأول في خطوة واحدة.' : 'Create your account and first shop in one step.'}</p>
+                <Link href={'/' + lang + '/seller/login'} className="mt-5 inline-flex min-h-11 items-center self-start rounded-xl bg-white px-4 text-sm font-bold text-[#1a365d] transition-colors hover:bg-blue-50">
+                    {ar ? 'تسجيل دخول التاجر' : 'Seller sign-in'}
+                </Link>
             </header>
             <div className="min-w-0 px-5 py-6 sm:p-8">
             <form onSubmit={submit} aria-busy={pending} className="space-y-6">
@@ -89,7 +92,6 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                 {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
                 <div className="flex flex-col items-center gap-4 border-t border-slate-100 pt-5 sm:flex-row">
                     <button disabled={pending} className="w-full rounded-xl bg-[#1a365d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#254b77] sm:w-auto">{pending ? (ar ? 'جارٍ إنشاء الحساب…' : 'Creating account…') : (ar ? 'إنشاء الحساب والمتجر' : 'Create account and shop')}</button>
-                    <Link href={'/' + lang + '/seller/login'} className="text-sm font-medium underline">{ar ? 'لدي حساب تاجر' : 'I have a seller account'}</Link>
                 </div>
             </form>
             </div>

@@ -20,16 +20,16 @@ export default function ShopCard({ shop, dict, lang }: { shop: Shop; dict: Dicti
       <Link href={`/${lang}/shops/${shop._id}`} className="flex flex-col h-full cursor-pointer">
       {/* Cover Image & Rating */}
       <div className="relative h-48 overflow-hidden bg-gray-100">
-        <Image 
-          src={shop.logoUrl || 'https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=800&q=80'} 
+        {shop.logoUrl ? <Image 
+          src={shop.logoUrl} 
           alt={shop.name} 
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           sizes="(max-width: 768px) 100vw, 33vw"
-        />
+        /> : <span aria-hidden className="grid h-full place-items-center bg-[#eaf1f8] text-5xl font-bold text-primary">{shop.name.charAt(0)}</span>}
         {/* Rating Badge - Always top left based on design */}
         <div className="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-xl font-bold text-sm text-[#1a365d] shadow-sm flex items-center gap-1 z-10">
-          {shop.ratingAvg?.toFixed(1) || '0.0'} <span className="text-[#eab308] text-base leading-none">★</span>
+          {shop.ratingCount ? shop.ratingAvg?.toFixed(1) : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')} <span className="text-[#eab308] text-base leading-none">★</span>
         </div>
         
         {shop.isVerified && (

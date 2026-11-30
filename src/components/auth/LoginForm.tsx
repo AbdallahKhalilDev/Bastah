@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import type { Dictionary } from '@/types/dictionary';
 import { motion } from 'framer-motion';
 import { Loader2,Lock,Mail } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -35,7 +36,7 @@ export default function LoginForm({ dict, isAr, lang }: LoginFormProps) {
   return (
     <form onSubmit={handleSubmit} className="w-full">
       {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm text-center font-bold">
+        <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm text-center font-bold">
           {error}
         </div>
       )}
@@ -46,10 +47,10 @@ export default function LoginForm({ dict, isAr, lang }: LoginFormProps) {
           </label>
           <div className="relative">
             <input id="login-email" required
-              type="email"
+              type="email" autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder={isAr ? 'البريد الإلكتروني أو رقم الهاتف' : 'Email'}
+              placeholder={isAr ? 'البريد الإلكتروني' : 'Email'}
               className={`w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#1a365d] focus:border-transparent outline-none transition-all ${isAr ? 'pr-12 text-right' : 'pl-12 text-left'}`}
             />
             <Mail className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 ${isAr ? 'right-4' : 'left-4'}`} />
@@ -62,7 +63,7 @@ export default function LoginForm({ dict, isAr, lang }: LoginFormProps) {
           </label>
           <div className="relative">
             <input id="login-password" required
-              type="password"
+              type="password" autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={dict?.auth?.passwordPlaceholder}
@@ -71,9 +72,7 @@ export default function LoginForm({ dict, isAr, lang }: LoginFormProps) {
             <Lock className={`absolute top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 ${isAr ? 'right-4' : 'left-4'}`} />
           </div>
           <div className={`mt-2 ${isAr ? 'text-left' : 'text-right'}`}>
-            <span className="text-sm font-bold text-[#1a365d] hover:underline" title="غير متاح حالياً / Not available yet">
-              {dict?.auth?.forgotPassword}
-             — {isAr ? 'قريباً' : 'Coming soon'}</span>
+            <Link href={'/' + lang + '/support?tab=contact'} className="text-sm font-bold text-[#1a365d] underline">{dict.auth.forgotPassword}</Link>
           </div>
         </div>
       </div>

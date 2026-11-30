@@ -39,13 +39,13 @@ export default function AdminCenter({lang,children}:{lang:string;children:ReactN
   const [section,setSection]=useState<Section>('stats');
   if(isLoading)return <p role="status" className="p-8">{ar?'جارٍ التحميل…':'Loading…'}</p>;
   if(!token || user?.role!=='admin')return <Link className="block p-8 underline" href={'/'+lang+'/admin/login'}>{ar?'دخول الإدارة':'Admin login'}</Link>;
-  return <main className="mx-auto max-w-7xl px-4 py-8 text-[#1a365d]"><header className="mb-5 flex justify-between"><h1 className="text-2xl font-bold">{ar?'مركز الإدارة':'Admin center'}</h1><button onClick={logout}>{ar?'تسجيل الخروج':'Sign out'}</button></header>
+  return <div className="mx-auto max-w-7xl px-4 py-8 text-[#1a365d]"><header className="mb-5 flex justify-between"><h1 className="text-2xl font-bold">{ar?'مركز الإدارة':'Admin center'}</h1><button onClick={logout}>{ar?'تسجيل الخروج':'Sign out'}</button></header>
     <div className="grid items-start gap-5 md:grid-cols-[12rem_minmax(0,1fr)]"><nav className="flex flex-wrap gap-1 rounded-xl border bg-white p-2 md:flex-col">
     {(Object.keys(modules) as Section[]).map(id=><button key={id} aria-current={id===section?'page':undefined} className={'rounded-md px-3 py-2 text-start '+(id===section?'bg-[#1a365d] text-white':'')} onClick={()=>setSection(id)}>{modules[id][ar?0:1]}</button>)}</nav>
     <section key={token+section} className="space-y-3">
     {section==='users'?children:section==='stats'?<Stats ar={ar}/>:section==='security'?<AccountSecurity ar={ar} saving={false}/>:section==='orders'?<OrdersView lang={lang} seller/>:
      section==='offers'?<OfferList lang={lang} mode="admin"/>:section==='announcements'?<Announcement ar={ar}/>:<Resources section={section} lang={lang}/>}
-    </section></div></main>;
+    </section></div></div>;
 }
 function Stats({ar}:{ar:boolean}) {
   const [v,setV]=useState(0);

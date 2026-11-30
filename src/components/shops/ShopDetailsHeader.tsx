@@ -9,6 +9,7 @@ interface ShopDetailsHeaderProps {
     coverImage?: string;
     logoUrl?: string;
     ratingAvg: number;
+    ratingCount: number;
     tags?: string[];
     address?: string;
     area?: string;
@@ -45,7 +46,7 @@ export default function ShopDetailsHeader({ shop, lang }: ShopDetailsHeaderProps
             
             <div className={`flex items-center justify-center gap-2 bg-yellow-50 px-5 py-2.5 rounded-2xl border border-yellow-100 ${isAr ? 'flex-row-reverse' : ''}`}>
               <Star className="w-6 h-6 fill-[#eab308] text-[#eab308]" />
-              <span className="font-extrabold text-xl text-[#846b2b]">{shop.ratingAvg}</span>
+              <span className="font-extrabold text-xl text-[#846b2b]">{shop.ratingCount ? shop.ratingAvg : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')}</span>
             </div>
           </div>
 

@@ -11,10 +11,11 @@ import SocialLogin from './SocialLogin';
 interface AuthContainerProps {
   dict: Dictionary;
   lang: string;
+  fromProduct?: boolean;
   initialMode?: 'login' | 'signup';
 }
 
-export default function AuthContainer({ dict, lang, initialMode = 'login' }: AuthContainerProps) {
+export default function AuthContainer({ dict, lang, initialMode = 'login', fromProduct }: AuthContainerProps) {
   const isAr = lang === 'ar';
   const [isLogin, setIsLogin] = useState(initialMode === 'login');
 
@@ -88,7 +89,7 @@ export default function AuthContainer({ dict, lang, initialMode = 'login' }: Aut
                 {isLogin ? dict?.auth?.welcomeBack : dict?.auth?.joinUs}
               </h2>
               <p className="text-gray-500 font-medium">
-                {isLogin ? dict?.auth?.welcomeBackDesc : dict?.auth?.joinUsDesc}
+                {fromProduct ? (isAr ? 'سجّل الدخول أو أنشئ حسابًا، وسنعيدك إلى عرض المتجر الذي اخترته لإضافته إلى السلة.' : 'Sign in or create an account to return to your selected offer and add it to your cart.') : (isLogin ? dict.auth.welcomeBackDesc : dict.auth.joinUsDesc)}
               </p>
             </div>
 

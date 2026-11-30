@@ -15,7 +15,7 @@ function runtime(overrides = {}) {
   file = path.resolve(file);
   if(cache.has(file))return cache.get(file).exports;
   const cachedModule={exports:{}};cache.set(file,cachedModule);
-  const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText;
+  const source=ts.transpileModule(fs.readFileSync(file,'utf8'),{fileName:file,compilerOptions:{module:ts.ModuleKind.CommonJS,esModuleInterop:true,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   const localRequire=name=>{
    if(Object.hasOwn(overrides,name))return overrides[name];
    if(name==='zustand/middleware'){const real=loadPackage(name);return {...real,persist:(config,options)=>real.persist(config,{...options,storage:real.createJSONStorage(()=>storage)})};}
@@ -78,6 +78,27 @@ test('reading all notifications uses PATCH and refreshes the badge independently
 });
 test('order transitions respect terminal states and pickup versus delivery',()=>{
  const {nextStatuses}=runtime().load('src/lib/orders.ts');assert.deepEqual(Array.from(nextStatuses('completed',true)),[]);assert.deepEqual(Array.from(nextStatuses('cancelled',true)),[]);assert.deepEqual(Array.from(nextStatuses('ready',false)),['completed','cancelled']);assert.deepEqual(Array.from(nextStatuses('ready',true)),['delivering','cancelled']);
+});
+test('checkout receipt links retain each distinct order and reject incomplete or oversized lists',()=>{
+ const {receiptIds}=runtime().load('src/lib/orders.ts');
+ const ids=Array.from({length:21},(_,i)=>i.toString(16).padStart(24,'0'));
+ assert.deepEqual(Array.from(receiptIds([ids[1],ids[0],ids[1]])),[ids[1],ids[0]]);
+ assert.equal(receiptIds(ids.slice(0,20)).length,20);
+ for(const invalid of [ids,[],undefined,[ids[0],''],[null],['invalid']])assert.equal(receiptIds(invalid),null);
+});
+test('customer order summaries link to their own receipt and omit private delivery details in both languages',()=>{
+ const Summary=runtime().load('src/components/orders/OrderSummary.tsx').default;
+ const {renderToStaticMarkup}=loadPackage('react-dom/server');
+ const {createElement}=loadPackage('react');
+ const order={_id:'a'.repeat(24),shop:{name:'Test Shop'},status:'pending',createdAt:'2026-01-01T09:00:00Z',total:19,
+   deliveryAddress:{details:'private-street'},contactPhone:'private-phone',note:'private-note'};
+ for(const lang of ['ar','en']){
+   const html=renderToStaticMarkup(createElement(Summary,{order,lang}));
+   assert.ok(html.includes('/'+lang+'/orders?id='+order._id));
+   assert.ok(html.includes('Test Shop'));
+   assert.ok(html.includes(lang==='ar'?'تتبّع الطلب':'Track order'));
+   assert.doesNotMatch(html,/private-(street|phone|note)/);
+ }
 });
 test('customer tracking follows the permitted fulfillment path for delivery and pickup',()=>{
  const {orderSteps,nextStatuses}=runtime().load('src/lib/orders.ts');
@@ -199,4 +220,16 @@ test('shop search requests the selected server page with the original query', as
  assert.deepEqual({...t.requests[0].body.params},{type:'shops',q:'حَقِيبَة',page:2,limit:20});
  t.requests[0].resolve({data:{results:[{_id:'store'}],total:21}});
  assert.equal((await result).results[0]._id,'store');
+});
+
+test('delivery quotes distinguish unknown and unsupported fees from verified free delivery', () => {
+ const {deliveryQuote} = runtime().load('src/lib/orders.ts');
+ const zones = [{area:{_id:'free'},fee:0}, {area:{_id:'paid'},fee:10}];
+ assert.equal(deliveryQuote('pickup','').fee,0);
+ assert.equal(deliveryQuote('delivery','',zones).state,'select-area');
+ assert.equal(deliveryQuote('delivery','paid').fee,null);
+ assert.equal(deliveryQuote('delivery','other',zones).state,'outside-zone');
+ assert.equal(deliveryQuote('delivery','free',zones).fee,0);
+ assert.equal(deliveryQuote('delivery','paid',zones).fee,10);
+ assert.equal(deliveryQuote('delivery','paid',[{area:{_id:'paid'},fee:null}]).fee,null);
 });

@@ -16,7 +16,7 @@ export default async function ShopsPage({
 
   // Fetch all shops
   const {owner,deliversTo}=await searchParams;
-  const [shops,areaData]=await Promise.all([getShops({owner,deliversTo}),api.get<{areas:{_id:string;name:string;nameAr:string}[]}>('/areas').catch(()=>null)]);
+  const [shops,areaData]=await Promise.all([getShops({owner,deliversTo}).catch(() => null),api.get<{areas:{_id:string;name:string;nameAr:string}[]}>('/areas').catch(()=>null)]);
 
   return (
     <div className="bg-[#f8fafc] min-h-screen pt-12 pb-20">
@@ -34,7 +34,16 @@ export default async function ShopsPage({
         </div>
 
         {areaData && <form className="mb-4 flex items-center gap-2">{owner && <input type="hidden" name="owner" value={owner}/>}<label>{isAr?'منطقة التوصيل':'Delivery area'} <select name="deliversTo" defaultValue={deliversTo || ''}><option value="">{isAr?'جميع المناطق':'All areas'}</option>{areaData.data.areas.map(a=><option key={a._id} value={a._id}>{isAr?a.nameAr:a.name}</option>)}</select></label><button className="rounded-lg border p-2">{isAr?'عرض':'Apply'}</button></form>}
-        {shops.length === 0 ? (
+        {shops === null ? (
+          <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
+            <h2 className="text-lg font-bold text-[#1a365d]">{isAr ? 'تعذّر تحميل دليل المتاجر' : 'Unable to load the shop directory'}</h2>
+            <form method="get" className="mt-4">
+              {owner && <input type="hidden" name="owner" value={owner}/>}
+              {deliversTo && <input type="hidden" name="deliversTo" value={deliversTo}/>}
+              <button className="rounded-lg bg-[#1a365d] px-5 py-2 text-white">{isAr ? 'إعادة المحاولة' : 'Retry'}</button>
+            </form>
+          </div>
+        ) : shops.length === 0 ? (
           <div className="text-center py-20 text-gray-500">
             {isAr ? 'لا توجد متاجر حالياً.' : 'No shops available currently.'}
           </div>

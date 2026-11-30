@@ -88,7 +88,7 @@ export default function FloatingButton({ lang }: { dict: Dictionary, lang: strin
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className={`fixed bottom-24 z-50 w-[90vw] sm:w-[400px] h-[500px] max-h-[70vh] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-100 ${isAr ? 'left-6' : 'right-6'}`}
+            className={`fixed bottom-[calc(6rem+var(--product-bar-clearance,0px))] z-50 w-[90vw] sm:w-[400px] h-[500px] max-h-[min(70dvh,calc(100dvh-7rem-var(--product-bar-clearance,0px)))] bg-white rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-gray-100 ${isAr ? 'left-6' : 'right-6'}`}
             style={{ [isAr ? 'left' : 'right']: '1.5rem' }}
           >
             {/* Header */}
@@ -108,7 +108,7 @@ export default function FloatingButton({ lang }: { dict: Dictionary, lang: strin
                     {isAr ? 'بسطة AI' : 'Bastah AI'}
                     <Sparkles className="w-3 h-3 text-yellow-300" />
                   </h3>
-                  <p className="text-xs text-blue-100">{isAr ? 'متصل دائماً' : 'Always online'}</p>
+                  <p className="text-xs text-blue-100">{isAr ? 'إرشاد عام · راجع المتجر للأسعار والتوفر' : 'General guidance · Check the shop for prices and stock'}</p>
                 </div>
               </div>
               <button 
@@ -193,7 +193,7 @@ export default function FloatingButton({ lang }: { dict: Dictionary, lang: strin
               >
                 <input 
                   type="text" 
-                  value={input}
+                  aria-label={isAr ? 'رسالتك للمساعد' : 'Your message'} value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={isAr ? 'اكتب رسالتك...' : 'Type a message...'}
                   className="flex-1 bg-transparent px-3 py-2 text-sm focus:outline-none text-gray-800"
@@ -218,12 +218,14 @@ export default function FloatingButton({ lang }: { dict: Dictionary, lang: strin
 
       {/* Button */}
       <motion.button 
+        aria-label={isOpen ? (isAr ? 'إغلاق المساعد' : 'Close assistant') : (isAr ? 'فتح مساعد بسطة' : 'Open Bastah assistant')}
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         animate={{ y: [0, -10, 0] }}
         transition={{ y: { repeat: Infinity, duration: 2, ease: "easeInOut" } }}
         whileHover={{ scale: 1.05, rotate: isAr ? -15 : 15, transition: { duration: 0.2 } }}
         whileTap={{ scale: 0.95 }}
-        className={`fixed bottom-6 z-50 bg-[#6b705c] hover:bg-[#5a5e4d] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-colors font-bold ${isAr ? 'left-6' : 'right-6'}`}
+        className={`fixed bottom-[calc(1.5rem+var(--product-bar-clearance,0px))] z-50 bg-[#6b705c] hover:bg-[#5a5e4d] text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-colors font-bold ${isAr ? 'left-6' : 'right-6'}`}
       >
         {isOpen ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
       </motion.button>

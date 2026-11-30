@@ -7,7 +7,7 @@ import { useWishlistStore } from '@/store/useWishlistStore';
 import type { Product } from '@/types';
 import ProductImage from './ProductImage';
 
-export default function CatalogProductCard({ product, lang }: { product: Product; lang: string }) {
+export default function CatalogProductCard({ product, lang, isNew = false }: { product: Product; lang: string; isNew?: boolean }) {
   const ar = lang === 'ar';
   const mounted = useMounted();
   const saved = useWishlistStore(state => state.items.some(item => item._id === product._id));
@@ -23,6 +23,7 @@ export default function CatalogProductCard({ product, lang }: { product: Product
         <Link href={href} className="block relative aspect-square overflow-hidden bg-[#f0f3f7]" aria-label={name}>
           <ProductImage product={product} alt={name} sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, (max-width: 1439px) 23vw, 308px" className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.045]"/>
         </Link>
+        {isNew && <span className="pointer-events-none absolute start-2.5 top-2.5 rounded-full bg-primary px-2 py-1 text-xs font-bold text-white">{ar ? 'جديد' : 'New'}</span>}
         <button type="button" onClick={() => toggle(product)} aria-label={`${mounted && saved ? (ar ? 'إزالة من المفضلة' : 'Remove from wishlist') : (ar ? 'إضافة للمفضلة' : 'Save to wishlist')}: ${name}`} aria-pressed={mounted && saved}
           className={`absolute top-2.5 end-2.5 grid size-10 place-items-center rounded-full shadow-[0_2px_12px_rgba(26,54,93,0.06)] transition-[color,background-color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 ${mounted && saved ? 'bg-red-50 text-red-600' : 'bg-white text-[#52647c] hover:text-[#1a365d]'}`}>
           <Heart className={`size-[18px] ${mounted && saved ? 'fill-current' : ''}`} strokeWidth={1.5} aria-hidden="true"/>

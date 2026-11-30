@@ -20,6 +20,13 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
   if (!mounted) return <div className="min-h-screen bg-[#f8fafc] pt-20" />;
 
   const subtotal = getTotalPrice();
+  const groups = new Map<string, typeof items>();
+  for (const item of items) {
+    const key = item.listing?.shop?._id || '';
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
 
   return (
     <div className="bg-[#f8fafc] min-h-screen pt-12 pb-20">
@@ -47,11 +54,9 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                 ? 'يبدو أنك لم تضف أي منتجات إلى سلتك بعد. اكتشف أحدث العروض والمنتجات المميزة.' 
                 : 'Looks like you haven\'t added any products to your cart yet. Discover our latest offers and featured products.'}
             </p>
-            <Link href={`/${lang}/products`}>
-              <button className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#2b4c7e] transition-colors shadow-md">
+            <Link href={`/${lang}/products`} className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#2b4c7e] transition-colors shadow-md">
                 {isAr ? 'تسوق الآن' : 'Shop Now'}
-              </button>
-            </Link>
+              </Link>
           </div>
         ) : (
           <div className="flex flex-col lg:flex-row gap-8">
@@ -59,14 +64,16 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
             <div className="flex-1">
               <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="p-6">
+                  {Array.from(groups, ([shopId, lines]) => <section key={shopId} className="mb-5 last:mb-0">
+                  <h2 className="font-bold text-[#1a365d]">{lines[0]?.listing?.shop?.name || (isAr ? 'عروض غير متاحة' : 'Unavailable listings')}</h2>
                   <AnimatePresence>
-                    {items.map((item, index) => {
+                    {lines.map((item, index) => {
                       const listing = item.listing;
                       if (!hasCartListing(item) || !listing) {
                         const id = listing?._id || item.listingId;
                         return <div key={item._id || id || index} className="rounded-xl bg-amber-50 p-4">
                           <p>{isAr ? 'عرض محذوف أو غير متاح' : 'Removed or unavailable listing'} × {item.quantity}</p>
-                          {id ? <button disabled={isLoading} className="underline" onClick={() => void removeItem(id)}>{isAr ? 'إزالة المنتج' : 'Remove item'}</button>
+                          {id ? <button disabled={isLoading} className="underline" onClick={() => void removeItem(id).catch(()=>{})}>{isAr ? 'إزالة المنتج' : 'Remove item'}</button>
                            : <p>{isAr ? 'لا يوجد معرّف لهذا العرض. يمكنك إفراغ السلة كاملة من الزر أعلاه.' : 'This listing has no ID. You can clear the entire cart using the button above.'}</p>}
                         </div>;
                       }
@@ -93,16 +100,13 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
 
                         {/* Details */}
                         <div className="flex-1 w-full text-center sm:text-start">
-                          <div className="text-xs font-bold text-[#2b4c7e] mb-1 bg-[#eaf1f8] inline-block px-2 py-1 rounded-md">
-                            {listing.shop?.name || 'Store'}
-                          </div>
                           {(!listing.inStock || listing.product.isActive === false) && <p className="font-bold text-red-700">{isAr ? 'غير متاح للشراء · أزل المنتج للمتابعة' : 'Unavailable · Remove this item to continue'}</p>}
                           <Link href={`/${lang}/products/${listing.product._id}`}>
                             <h3 className="font-bold text-gray-800 text-lg hover:text-[#1a365d] transition-colors line-clamp-2">
                               {isAr ? listing.product.nameAr : listing.product.name}
                             </h3>
                           </Link>
-                          <p className="text-[#a38024] font-bold mt-2">
+                          <p className="text-[#846b2b] font-bold mt-2">
                             {listing.price} ₪
                           </p>
                         </div>
@@ -119,7 +123,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                           
                           <div className="flex items-center justify-between sm:justify-start gap-4 bg-gray-50 rounded-xl p-1 border border-gray-200">
                             <button 
-                              onClick={() => { void updateQuantity(listing._id, item.quantity - 1).catch(()=>{}); }}
+                              aria-label={isAr ? 'تقليل الكمية' : 'Decrease quantity'} onClick={() => { void updateQuantity(listing._id, item.quantity - 1).catch(()=>{}); }}
                               disabled={isLoading || item.quantity <= 1}
                               className="w-8 h-8 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm disabled:opacity-50 hover:bg-gray-100 transition-colors"
                             >
@@ -129,7 +133,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                               {item.quantity}
                             </span>
                             <button 
-                              disabled={isLoading} onClick={() => { void updateQuantity(listing._id, item.quantity + 1).catch(()=>{}); }}
+                              aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'} disabled={isLoading} onClick={() => { void updateQuantity(listing._id, item.quantity + 1).catch(()=>{}); }}
                               className="w-8 h-8 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm hover:bg-gray-100 transition-colors"
                             >
                               <Plus className="w-4 h-4" />
@@ -138,7 +142,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                         </div>
                       </motion.div>
                     );})}
-                  </AnimatePresence>
+                  </AnimatePresence></section>)}
                 </div>
               </div>
             </div>
@@ -152,7 +156,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                 
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-gray-600">
-                    <span>{isAr ? 'المجموع الفرعي' : 'Subtotal'}</span>
+                    <span>{isAr ? 'قيمة المنتجات قبل التوصيل' : 'Items before delivery'}</span>
                     <span className="font-bold text-gray-800">{subtotal} ₪</span>
                   </div>
                   <div className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
@@ -162,23 +166,14 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                   </div>
                 </div>
                 
-                <div className="border-t border-gray-100 pt-4 mb-8">
-                  <div className="flex justify-between items-center">
-                    <span className="text-lg font-bold text-gray-800">{isAr ? 'الإجمالي' : 'Total'}</span>
-                    <span className="text-2xl font-black text-[#1a365d]">{subtotal} ₪</span>
-                  </div>
-                </div>
-
-                <Link href={`/${lang}/checkout`}>
-                  <button className="w-full bg-[#1a365d] text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-[#2b4c7e] transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2 group">
+                <Link href={`/${lang}/checkout`} className="w-full bg-[#1a365d] text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-[#2b4c7e] transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2 group">
                     <span>{isAr ? 'إتمام الطلب' : 'Proceed to Checkout'}</span>
                     {isAr ? (
                       <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
                     ) : (
                       <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                     )}
-                  </button>
-                </Link>
+                  </Link>
 
                 <div className="mt-6 pt-6 border-t border-gray-100 text-center">
                   <Link href={`/${lang}/products`} className="text-[#2b4c7e] font-bold hover:underline text-sm">

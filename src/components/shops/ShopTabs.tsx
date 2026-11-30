@@ -13,13 +13,14 @@ import ProductGrid from './ProductGrid';
 
 interface ShopTabsProps {
   reviewsInitiallyOpen?: boolean;
+  productsError?: boolean;
   shop: Shop;
   products: Product[];
   dict: Dictionary;
   lang: string;
 }
 
-export default function ShopTabs({ shop, products, dict, lang, reviewsInitiallyOpen }: ShopTabsProps) {
+export default function ShopTabs({ shop, products, dict, lang, reviewsInitiallyOpen, productsError }: ShopTabsProps) {
   const isAr = lang === 'ar';
   
   // Tabs: 'overview' | 'products' | 'reviews'
@@ -103,7 +104,7 @@ export default function ShopTabs({ shop, products, dict, lang, reviewsInitiallyO
           )}
 
           {activeTab === 'products' && (
-            <ProductGrid products={products} dict={dict} lang={lang} />
+            productsError ? <div role="alert" className="rounded-xl bg-amber-50 p-4">{isAr ? 'تعذّر تحميل منتجات المتجر.' : 'Store items could not be loaded.'} <button className="underline" onClick={() => window.location.reload()}>{isAr ? 'إعادة المحاولة' : 'Retry'}</button></div> : <ProductGrid products={products} dict={dict} lang={lang} />
           )}
 
           {activeTab === 'reviews' && (

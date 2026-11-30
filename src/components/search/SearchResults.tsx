@@ -72,7 +72,7 @@ function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; param
         return pathname + '?' + next.toString();
     }
     const retryButton = <button className="underline" onClick={() => {setError(false);setData(null);setRetry(n => n + 1);}}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>;
-    return <main className="mx-auto min-h-screen max-w-7xl px-4 py-10">
+    return <div className="mx-auto min-h-screen max-w-7xl px-4 py-10">
         <h1 className="mb-6 text-3xl font-bold">{type ? labels[type] : ar ? 'البحث' : 'Search'} {q}</h1>
         {type && <Link className="mb-4 inline-block underline" href={url({type: '', page: '1'})}>{ar ? 'جميع النتائج' : 'All results'}</Link>}
         {!type && <div className="mb-8 flex flex-wrap gap-4 rounded-2xl bg-white p-5">
@@ -99,5 +99,5 @@ function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; param
                 {page * 20 < data.total && <Link href={url({page:String(page + 1)})}>{ar ? 'التالي' : 'Next'}</Link>}
             </nav>}
         </>}
-    </main>;
+    </div>;
 }

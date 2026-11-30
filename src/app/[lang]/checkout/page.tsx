@@ -2,7 +2,7 @@
 import AccountGate from '@/components/auth/AccountGate';
 import { useMounted } from '@/hooks/useMounted';
 import api from '@/lib/api';
-import { checkoutRecovery } from '@/lib/orders';
+import { checkoutRecovery, deliveryQuote, receiptIds } from '@/lib/orders';
 import { errorMessage } from '@/lib/errors';
 import { hasCartListing, type CartListing, type CartItem } from '@/store/useCartStore';
 
@@ -140,39 +140,26 @@ function CheckoutContent({lang}:{lang:string}) {
     );
   }
 
-  // Calculate fees and validation for the current selected area
-  let canCheckout = (deliveryMethod === 'pickup' || !areaError) && !dataError && !unavailable && !closedShops.length && items.length > 0;
+  const feeMessages = {
+    'select-area': isAr ? 'اختر المنطقة لمعرفة الرسوم' : 'Select an area to see the fee',
+    'unverified': isAr ? 'تعذر التحقق من رسوم التوصيل' : 'Unable to verify the delivery fee',
+    'outside-zone': isAr ? 'المتجر لا يوصل لهذه المنطقة' : 'This shop does not deliver to this area',
+  };
   const shopSummaries = groupedByShop.map(group => {
-    let fee = 0;
-    let error = null;
-
-    if (deliveryMethod === 'delivery') {
-      if (formData.areaId) {
-        const shopInfo = shopDetails[group.shop._id];
-        if (!shopInfo?.deliveryZones) {
-          error = isAr ? 'تعذر التحقق من رسوم التوصيل' : 'Unable to verify delivery fees';
-          canCheckout = false;
-        } else {
-          const zone = shopInfo.deliveryZones.find(z => z.area?._id === formData.areaId);
-          if (zone) {
-            fee = zone.fee;
-          } else {
-            error = isAr ? 'لا يوصل لهذه المنطقة' : 'Does not deliver here';
-            canCheckout = false;
-          }
-        }
-      } else {
-        canCheckout = false; // Need to select area
-      }
-    }
-
+    const zones = shopDetails[group.shop._id]?.deliveryZones;
+    const quote = deliveryQuote(deliveryMethod, formData.areaId, areaError || dataError ? undefined : zones);
+    const feeText = quote.state === 'priced'
+      ? (quote.fee === 0 ? (isAr ? 'مجاني' : 'Free') : quote.fee + ' ₪')
+      : feeMessages[quote.state];
     return {
-      ...group,
-      fee,
-      total: group.subtotal + fee,
-      error
+      ...group, feeText,
+      error: quote.state === 'outside-zone' || quote.state === 'unverified',
+      total: quote.fee === null ? null : group.subtotal + quote.fee,
     };
   });
+  const canCheckout = items.length > 0 && !dataError && !unavailable && !closedShops.length
+    && shopSummaries.every(shop => shop.total !== null);
+  const grandTotal = canCheckout ? shopSummaries.reduce((sum, shop) => sum + (shop.total ?? 0), 0) : null;
 
   const handleConfirmOrder = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -206,11 +193,15 @@ function CheckoutContent({lang}:{lang:string}) {
       });
       
       if(useAuthStore.getState().token!==token)return;
-      const orderIds = res.data.orders.map((o) => o._id).join(',');
-      
-      toast.success(isAr ? 'تم إرسال طلباتك بنجاح!' : 'Orders placed successfully!');
+      const orders = res.data?.orders;
+      const ids = receiptIds(Array.isArray(orders) ? orders.map(order => order?._id) : null);
+      if (!ids) {
+        void fetchCart().catch(() => {});
+        router.replace('/' + lang + '/orders?checkout=check_receipts');
+        return;
+      }
       useCartStore.setState({ items: [], error: null, isLoading: false });
-      router.push(`/${lang}/checkout/success?orders=${orderIds}`);
+      router.replace(`/${lang}/checkout/success?orders=${ids.join(',')}`);
     } catch (err: unknown) {
       if(useAuthStore.getState().token!==token)return;
       const msg = errorMessage(err);
@@ -301,8 +292,8 @@ function CheckoutContent({lang}:{lang:string}) {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-bold text-gray-700">{isAr ? 'رقم الهاتف للتواصل' : 'Contact Phone'}</label>
-                    <input 
+                    <label htmlFor="contact-phone" className="text-sm font-bold text-gray-700">{isAr ? 'رقم الهاتف للتواصل' : 'Contact Phone'}</label>
+                    <input id="contact-phone" 
                       required
                       type="tel" 
                       value={formData.phone}
@@ -321,8 +312,8 @@ function CheckoutContent({lang}:{lang:string}) {
                         className="space-y-6 md:col-span-2"
                       >
                         <div className="space-y-2">
-                          <label className="text-sm font-bold text-gray-700">{isAr ? 'المنطقة' : 'Area'}</label>
-                          <select 
+                          <label htmlFor="delivery-area" className="text-sm font-bold text-gray-700">{isAr ? 'المنطقة' : 'Area'}</label>
+                          <select id="delivery-area" 
                             required={deliveryMethod === 'delivery'}
                             value={formData.areaId}
                             onChange={(e) => {setCheckoutIssue(null);setFormData({...formData, areaId: e.target.value});}}
@@ -337,8 +328,8 @@ function CheckoutContent({lang}:{lang:string}) {
                           </select>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-bold text-gray-700">{isAr ? 'العنوان التفصيلي' : 'Detailed Address'}</label>
-                          <input 
+                          <label htmlFor="delivery-address" className="text-sm font-bold text-gray-700">{isAr ? 'العنوان التفصيلي' : 'Detailed Address'}</label>
+                          <input id="delivery-address" 
                             required={deliveryMethod === 'delivery'}
                             type="text" 
                             value={formData.details}
@@ -352,8 +343,8 @@ function CheckoutContent({lang}:{lang:string}) {
                   </AnimatePresence>
 
                   <div className="space-y-2 md:col-span-2">
-                    <label className="text-sm font-bold text-gray-700">{isAr ? 'ملاحظات للمتجر (اختياري)' : 'Notes to shop (Optional)'}</label>
-                    <textarea 
+                    <label htmlFor="order-note" className="text-sm font-bold text-gray-700">{isAr ? 'ملاحظات للمتجر (اختياري)' : 'Notes to shop (Optional)'}</label>
+                    <textarea id="order-note" 
                       value={formData.note}
                       onChange={(e) => setFormData({...formData, note: e.target.value})}
                       className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#1a365d] focus:bg-white transition-all resize-none h-20"
@@ -400,8 +391,8 @@ function CheckoutContent({lang}:{lang:string}) {
                   {deliveryMethod === 'delivery' && (
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>{isAr ? 'رسوم التوصيل' : 'Delivery Fee'}</span>
-                      <span className={`font-bold ${summary.error ? 'text-red-500' : 'text-green-600'}`}>
-                        {summary.error ? summary.error : (summary.fee === 0 ? (isAr ? 'مجاني' : 'Free') : `${summary.fee} ₪`)}
+                      <span className={`font-bold ${summary.error ? 'text-red-700' : 'text-slate-700'}`}>
+                        {summary.feeText}
                       </span>
                     </div>
                   )}
@@ -409,11 +400,14 @@ function CheckoutContent({lang}:{lang:string}) {
 
                 <div className="pt-4 border-t border-dashed border-gray-200 flex justify-between items-center">
                   <span className="font-bold text-gray-800">{isAr ? 'إجمالي المتجر' : 'Shop Total'}</span>
-                  <span className="text-xl font-black text-[#1a365d]">{summary.total} ₪</span>
+                  <span className="text-xl font-black text-[#1a365d]">{summary.total === null ? '—' : summary.total + ' ₪'}</span>
                 </div>
               </div>
             ))}
 
+            {shopSummaries.length > 1 && grandTotal !== null && <p className="flex justify-between rounded-xl bg-white p-4 font-bold">
+              <span>{isAr ? 'إجمالي جميع المتاجر' : 'Total across all shops'}</span><bdi>{grandTotal} ₪</bdi>
+            </p>}
             <div className="bg-blue-50 text-blue-800 p-4 rounded-xl flex gap-3 text-sm font-bold items-start">
               <Info className="w-5 h-5 shrink-0 mt-0.5" />
               <p>

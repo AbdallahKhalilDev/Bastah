@@ -6,7 +6,7 @@ export default async function AuthPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ mode?: string }> ;
+  searchParams: Promise<{ mode?: string; product?:string; listing?:string }> ;
 }) {
   const resolvedParams = await params;
   const resolvedSearchParams = await searchParams;
@@ -17,7 +17,7 @@ export default async function AuthPage({
 
   return (
     <div className="bg-gray-50/50">
-      <AuthContainer key={initialMode} dict={dict} lang={lang} initialMode={initialMode} />
+      <AuthContainer key={initialMode} dict={dict} lang={lang} initialMode={initialMode} fromProduct={/^[a-f0-9]{24}$/i.test(resolvedSearchParams.product || '') && /^[a-f0-9]{24}$/i.test(resolvedSearchParams.listing || '')} />
     </div>
   );
 }

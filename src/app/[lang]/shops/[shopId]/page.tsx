@@ -25,8 +25,14 @@ export default async function ShopDetailsPage({
   let products: import('@/components/shops/ProductCard').Product[] = [];
   try {
     shop = await readShop(shopId);
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) notFound();
+    throw error;
+  }
+  let productsError = false;
+  try {
     const listings = await getShopProducts(shopId);
-    products = listings.map((l) => ({
+    products = listings.filter(l => l.product?._id).map((l) => ({
       id: l.product._id,
       original: l.product,
       listingId: l._id,
@@ -34,11 +40,10 @@ export default async function ShopDetailsPage({
       description: l.product.description || '',
       price: l.price,
       inStock: l.inStock,
-      category: typeof l.product.category === 'object' ? (lang === 'ar' ? l.product.category.nameAr : l.product.category.name) : '',
+      category: l.product.category && typeof l.product.category === 'object' ? (lang === 'ar' ? l.product.category.nameAr : l.product.category.name) : '',
     }));
-  } catch (error) {
-    if(axios.isAxiosError(error) && error.response?.status===404)notFound();
-    throw error;
+  } catch {
+    productsError = true;
   }
 
   if (!shop) {
@@ -56,7 +61,7 @@ export default async function ShopDetailsPage({
         
         {typeof shop.owner==='object' && shop.owner?._id && <Link className="my-3 inline-block underline" href={'/'+lang+'/shops?owner='+shop.owner._id}>{lang==='ar'?'متاجر هذا التاجر':'Shops by this seller'}</Link>}
         <OfferList key={shopId} lang={lang} shop={shopId}/>
-        <ShopTabs key={String(reviews)} reviewsInitiallyOpen={reviews} shop={shop} products={products} dict={dict} lang={lang} />
+        <ShopTabs key={String(reviews)} productsError={productsError} reviewsInitiallyOpen={reviews} shop={shop} products={products} dict={dict} lang={lang} />
         
       </div>
     </div>

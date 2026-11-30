@@ -88,6 +88,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
     return () => {active=false;clearTimeout(timer);};
   }, [searchQuery, lang]);
 
+  const searchInput = useRef<HTMLInputElement>(null);
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -95,6 +96,15 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
       router.push(`/${lang}/search?q=${encodeURIComponent(searchQuery)}`);
     }
   };
+
+  function retainOffer(event: React.MouseEvent<HTMLAnchorElement>, mode: 'login' | 'signup') {
+    if (pathname !== '/' + lang + '/auth') return;
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('product') || !params.has('listing')) return;
+    event.preventDefault();
+    params.set('mode', mode);
+    router.push('/' + lang + '/auth?' + params.toString());
+  }
 
   const toggleLanguage = () => {
     const newLang = lang === 'ar' ? 'en' : 'ar';
@@ -135,28 +145,29 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
             <motion.div whileHover={{ rotate: 10 }} whileTap={{ scale: 0.9 }}>
               <ShoppingBag className="w-6 h-6 text-green-600" />
             </motion.div>
-            <h1 className="text-3xl font-extrabold text-[#1a365d]">
+            <span className="text-3xl font-extrabold text-[#1a365d]">
               {lang === 'ar' ? 'بسطة' : 'Bastah'}
-            </h1>
+            </span>
           </Link>
 
-          <div className="hidden md:block flex-1 max-w-2xl relative z-50">
+          <div className="hidden md:block flex-1 max-w-2xl relative z-50" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setIsSearchFocused(false); }}
+            onKeyDown={e => { if (e.key === 'Escape') { searchInput.current?.focus(); setIsSearchFocused(false); } }}>
             <form onSubmit={handleSearch} className="relative group flex items-center w-full">
               <input
-                type="text"
+                ref={searchInput} aria-label={dict.common.searchPlaceholder} type="text"
                 value={searchQuery}
                 onChange={(e) => {setSearchQuery(e.target.value);setLiveSuggestions([]);}}
                 onFocus={() => setIsSearchFocused(true)}
                 placeholder={dict.common.searchPlaceholder}
                 className={`w-full bg-[#f0f4f8] text-sm rounded-full py-3 px-12 outline-none border border-transparent focus:bg-white focus:shadow-md focus:border-[#1a365d] transition-all`}
               />
-              <button type="submit" className={`absolute top-1/2 -translate-y-1/2 ${lang === 'ar' ? 'right-4' : 'left-4'}`}>
+              <button type="submit" aria-label={lang === 'ar' ? 'بحث' : 'Search'} className={`absolute top-1/2 -translate-y-1/2 ${lang === 'ar' ? 'right-4' : 'left-4'}`}>
                 <Search className={`w-5 h-5 transition-colors ${isSearchFocused ? 'text-[#1a365d]' : 'text-gray-400 group-focus-within:text-[#1a365d]'}`} />
               </button>
               {searchQuery && (
                 <button 
                   type="button" 
-                  onClick={() => setSearchQuery('')}
+                  aria-label={lang === 'ar' ? 'مسح البحث' : 'Clear search'} onClick={() => {setSearchQuery('');searchInput.current?.focus();}}
                   className={`absolute top-1/2 -translate-y-1/2 ${lang === 'ar' ? 'left-4' : 'right-4'}`}
                 >
                   <X className="w-5 h-5 text-gray-400 hover:text-red-500 transition-colors" />
@@ -198,10 +209,10 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                           >
                             <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">{suggestion.product ? <ProductImage product={suggestion.product} alt="" sizes="40px"/> : <Tag className="m-2 size-5"/>}</span>
                             <span className="font-bold text-[#1a365d]">{suggestion.name}</span>
-                            <span className={`text-xs font-bold px-2.5 py-1 rounded-md text-white shadow-sm ${
+                            <span className={`text-xs font-bold px-2.5 py-1 rounded-md shadow-sm ${
                               suggestion.type === 'shop' 
-                                ? 'bg-indigo-500' 
-                                : 'bg-[#eab308]'
+                                ? 'bg-indigo-700 text-white' 
+                                : 'bg-[#eab308] text-[#1a365d]'
                             }`}>
                               {suggestion.type === 'category' ? (lang==='ar'?'فئة':'Category') : suggestion.type === 'shop' ? (lang === 'ar' ? 'متجر' : 'Shop') : (lang === 'ar' ? 'منتج' : 'Product')}
                             </span>
@@ -292,10 +303,10 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
               </Link>
             ) : (
               <>
-                <Link href={`/${lang}/auth?mode=login`} className="text-[#1a365d] hover:text-blue-700 transition font-bold">
+                <Link href={`/${lang}/auth?mode=login`} onClick={e => retainOffer(e, 'login')} className="text-[#1a365d] hover:text-blue-700 transition font-bold">
                   {dict.common.login}
                 </Link>
-                <Link href={`/${lang}/auth?mode=signup`}>
+                <Link href={`/${lang}/auth?mode=signup`} onClick={e => retainOffer(e, 'signup')}>
                   <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="bg-gradient-to-r from-[#1a365d] to-[#2b4c7e] text-white px-5 py-2.5 rounded-lg hover:shadow-lg transition cursor-pointer font-bold">
                     {dict.common.register}
                   </motion.div>
@@ -452,6 +463,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
           <Link href={`/${lang}/products`}>{lang==='ar'?'المنتجات' : 'Products'}</Link>
           <Link href={`/${lang}/shops`}>{lang==='ar'?'المتاجر' : 'Shops'}</Link>
           <Link href={`/${lang}/${isAuthenticated ? user?.role === 'seller' ? 'seller/profile' : user?.role === 'customer' ? 'profile' : 'admin/dashboard' : 'auth'}`}>{lang==='ar'?'حسابي' : 'Account'}</Link>
+          {!isAuthenticated && <Link href={`/${lang}/seller/login`}>{lang === 'ar' ? 'دخول التاجر' : 'Seller sign-in'}</Link>}
           <Link href={`/${lang}/orders`}>{lang==='ar'?'طلباتي' : 'Orders'}</Link>
           <Link href={`/${lang}/support`}>{lang==='ar'?'الدعم' : 'Support'}</Link>
         </nav>

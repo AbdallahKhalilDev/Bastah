@@ -39,11 +39,10 @@ export default async function ProductsPage({ params, searchParams }: {
         <Link href={`/${lang}`} className="transition-colors hover:text-[#1a365d]">{ar ? 'الرئيسية' : 'Home'}</Link>
         <span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-[#1a365d]">{ar ? 'المنتجات' : 'Products'}</span>
       </nav>
-      <header className="pb-10 pt-3 sm:pb-12 sm:pt-5">
+      <header className="pb-5">
         <div>
-          <p className="mb-4 flex items-center gap-3 text-xs sm:text-sm font-bold text-[#8a713a]"><span className="h-px w-7 bg-[#a88b4b]" aria-hidden="true"/>{ar ? 'اختياراتك تبدأ من هنا' : 'Your next find starts here'}</p>
-          <h1 className="text-[2.6rem] sm:text-5xl md:text-[3.5rem] font-extrabold leading-[1.25] text-[#173353]">{ar ? 'جميع المنتجات' : 'All products'}<span className="text-[#a88b4b]">.</span></h1>
-          <p className="mt-4 max-w-lg text-base leading-8 text-[#687b91]">{ar ? 'تصفّح منتجات المتاجر المحلية، وقارن عروضها. اختيارك الأفضل يبدأ بمقارنة بسيطة.' : 'Explore products from local shops and compare their offers. A better choice starts with a simple comparison.'}</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold leading-[1.25] text-[#173353]">{ar ? 'جميع المنتجات' : 'All products'}<span className="text-[#a88b4b]">.</span></h1>
+          <p className="mt-2 max-w-lg text-base leading-8 text-[#687b91]">{ar ? 'تصفّح منتجات المتاجر المحلية، وقارن عروضها.' : 'Explore products from local shops and compare their offers.'}</p>
         </div>
       </header>
 

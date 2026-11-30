@@ -1,5 +1,25 @@
 import axios from 'axios';
 
+// The confirmation page reads up to twenty individual receipts from one URL.
+export function receiptIds(values: unknown): string[] | null {
+    if (!Array.isArray(values) || !values.length || values.some(id => typeof id !== 'string' || !/^[a-f0-9]{24}$/i.test(id))) return null;
+    const ids = [...new Set<string>(values)];
+    return ids.length <= 20 ? ids : null;
+}
+
+type DeliveryQuote = { state: 'priced'; fee: number } | { state: 'select-area' | 'unverified' | 'outside-zone'; fee: null };
+
+export function deliveryQuote(method: 'pickup' | 'delivery', areaId: string,
+    zones?: {area: { _id: string } | null; fee: number}[]): DeliveryQuote {
+    if (method === 'pickup') return {state: 'priced', fee: 0};
+    if (!areaId) return {state: 'select-area', fee: null};
+    if (!zones) return {state: 'unverified', fee: null};
+    const zone = zones.find(zone => zone.area?._id === areaId);
+    if (!zone) return {state: 'outside-zone', fee: null};
+    if (!Number.isFinite(zone.fee) || zone.fee < 0) return {state: 'unverified', fee: null};
+    return {state: 'priced', fee: zone.fee};
+}
+
 export function checkoutRecovery(error: unknown) {
     if (!axios.isAxiosError<{code?: string}>(error)) return 'none';
     const response = error.response;

@@ -20,6 +20,7 @@ export default function OrderTracking({ order, ar }: { order: Order; ar: boolean
             {order.status === 'cancelled' ? (ar ? 'أُلغي الطلب وتوقّف تتبّعه.' : 'This order was cancelled. Tracking has ended.')
                 : (ar ? 'الحالة الحالية: ' : 'Current status: ') + (labels[order.status] || orderStatus(order.status, ar))}
         </p>
+        {current >= 0 && current < steps.length - 1 && <p className="mt-2 text-sm text-muted">{ar ? 'المرحلة التالية' : 'Next step'} · {labels[steps[current + 1]]}</p>}
         {current >= 0 && <ol className="mt-4 flex flex-col sm:flex-row">
             {steps.map((step, i) => <li key={step} aria-current={i === current ? 'step' : undefined}
                 className="relative flex items-center gap-3 pb-4 last:pb-0 sm:flex-1 sm:flex-col sm:gap-2 sm:pb-0 sm:text-center">

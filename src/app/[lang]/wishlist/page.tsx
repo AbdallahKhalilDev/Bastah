@@ -29,6 +29,7 @@ export default function WishlistPage({ params }: { params: Promise<{ lang: strin
           </h1>
         </div>
 
+        <p className="mb-5 text-sm text-slate-600">{isAr ? 'تُحفظ مفضلتك على هذا الجهاز.' : 'Your wishlist is saved on this device.'}</p>
         {items.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100 flex flex-col items-center">
             <div className="w-24 h-24 bg-red-50 rounded-full flex items-center justify-center mb-6">
@@ -42,11 +43,9 @@ export default function WishlistPage({ params }: { params: Promise<{ lang: strin
                 ? 'يبدو أنك لم تضف أي منتجات إلى قائمة رغباتك بعد. تصفح المنتجات وأضف ما يعجبك.' 
                 : 'Looks like you haven\'t added any products to your wishlist yet. Browse products and add what you like.'}
             </p>
-            <Link href={`/${lang}/products`}>
-              <button className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#2b4c7e] transition-colors shadow-md">
+            <Link href={`/${lang}/products`} className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold hover:bg-[#2b4c7e] transition-colors shadow-md">
                 {isAr ? 'تصفح المنتجات' : 'Browse Products'}
-              </button>
-            </Link>
+              </Link>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">

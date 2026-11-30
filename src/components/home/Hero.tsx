@@ -10,7 +10,7 @@ export default function Hero({ dict, lang }: { dict: Dictionary, lang: string })
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative rounded-[2rem] overflow-hidden min-h-[500px] flex items-center bg-[#e2e8f0]"
+        className="relative rounded-[2rem] overflow-hidden min-h-72 md:min-h-96 flex items-center bg-[#e2e8f0]"
       >
         {/* Background Image */}
         <div 
@@ -23,15 +23,7 @@ export default function Hero({ dict, lang }: { dict: Dictionary, lang: string })
         <div className="absolute inset-0 bg-gradient-to-l from-[#e2e8f0]/90 via-[#e2e8f0]/40 to-transparent z-10 hidden md:block"></div>
         
         {/* Content */}
-        <div className="relative z-20 max-w-2xl px-8 md:px-16 py-12 text-[#1a365d]">
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.3, duration: 0.5 }}
-            className="inline-block bg-[#846b2b] text-white px-4 py-1.5 rounded-full text-sm font-bold mb-6"
-          >
-            {dict.hero.badge}
-          </motion.div>
+        <div className="relative z-20 max-w-2xl px-6 md:px-12 py-8 text-[#1a365d]">
           
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}
@@ -58,12 +50,12 @@ export default function Hero({ dict, lang }: { dict: Dictionary, lang: string })
             className="flex flex-wrap items-center gap-4"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link href={`/${lang}/shops`} className="bg-[#eab308] hover:bg-[#dca500] text-[#1a365d] font-extrabold px-8 py-4 rounded-xl transition-colors shadow-lg shadow-yellow-500/20 inline-block">
+              <Link href={`/${lang}/products`} className="bg-[#eab308] hover:bg-[#dca500] text-[#1a365d] font-extrabold px-8 py-4 rounded-xl transition-colors shadow-lg shadow-yellow-500/20 inline-block">
                 {dict.hero.shopNow}
               </Link>
             </motion.div>
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link href={`/${lang}/shops`} className="bg-[#8b9bb4]/40 hover:bg-[#8b9bb4]/60 backdrop-blur-md text-[#1a365d] md:text-white font-bold px-8 py-4 rounded-xl transition-colors inline-block">
+              <Link href={`/${lang}/shops`} className="bg-white/90 hover:bg-white text-[#1a365d] font-bold px-8 py-4 rounded-xl transition-colors inline-block">
                 {dict.hero.discoverMore}
               </Link>
             </motion.div>

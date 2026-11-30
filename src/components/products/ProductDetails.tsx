@@ -120,6 +120,8 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
   }
 
   const { product, listings } = data;
+  const category = typeof product.category === 'object' ? product.category : null;
+  const categoryName = (isAr ? category?.nameAr : category?.name)?.trim();
   const bestListing = selectedListingId ? listings.find(listing => listing._id === selectedListingId && listing.inStock) : listings?.reduce<Listing | undefined>((best, listing) => listing.inStock && (!best || listing.price < best.price) ? listing : best, undefined);
 
   return (
@@ -128,10 +130,10 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
       <nav className="text-xs sm:text-sm text-[#718198] mb-4 flex min-w-0 items-center gap-2">
         <Link href={`/${lang}`} className="hover:text-[#1a365d] transition">{dict.nav?.home || 'Home'}</Link>
         <span>/</span>
-        <Link href={`/${lang}/search?category=${(product.category && typeof product.category === 'object' ? product.category._id : product.category || '')}`} className="hover:text-[#1a365d] transition">
-          {isAr ? (product.category && typeof product.category === 'object' ? product.category.nameAr : '') : (product.category && typeof product.category === 'object' ? product.category.name : '')}
-        </Link>
-        <span>/</span>
+        {category?._id && categoryName && <>
+          <Link href={'/' + lang + '/search?category=' + encodeURIComponent(category._id)} className="hover:text-[#1a365d] transition">{categoryName}</Link>
+          <span aria-hidden="true">/</span>
+        </>}
         <span className="text-[#1a365d] font-medium truncate min-w-0">{isAr ? product.nameAr : product.name}</span>
       </nav>
 
@@ -143,7 +145,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3 }}
-              className="w-full h-full"
+              className="relative w-full h-full"
             >
               <ProductImage
                 product={product}
@@ -266,7 +268,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                       </Link>
                       <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
                         <Star className="w-3.5 h-3.5 text-[#eab308] fill-[#eab308]" />
-                        <span>{listing.shop?.ratingCount ? listing.shop.ratingAvg : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')}</span>
+                        <span>{isAr ? 'تقييم المتجر' : 'Store rating'} · {listing.shop?.ratingCount ? listing.shop.ratingAvg : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')}</span>
                         <span className="mx-2">•</span>
                         <span>{listing.shop?.area}</span>
                       </div>
@@ -297,9 +299,9 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
       )}
 
       {/* Mobile Sticky Cart Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between gap-4 z-40 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="flex flex-col">
-          <span className="text-xs text-gray-500 font-bold">{(isAr ? 'الإجمالي' : 'Total')}</span>
+      <div data-product-cart-bar className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between gap-4 z-40 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="flex min-w-0 max-w-[45%] flex-col">
+          <span className="truncate text-xs text-gray-600 font-bold">{bestListing?.shop?.name || (isAr ? 'سعر المنتج' : 'Product price')}</span>
           <span className="text-lg font-black text-[#1a365d]">
             {bestListing ? `${bestListing.price} ${dict.common?.currency || 'ILS'}` : '-'}
           </span>

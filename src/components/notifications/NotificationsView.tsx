@@ -42,7 +42,7 @@ function Inbox({ lang, seller }: { lang: string; seller: boolean }) {
   const [unread, setUnread] = useState(false);
   const { revision, unreadCount, markAllAsRead, clearAll } = useNotificationStore();
   const tabs: Filter[] = seller ? ['all','order','alert','announcement','account'] : ['all','order','alert','offer','announcement'];
-  return <main className="mx-auto max-w-4xl px-4 py-10 text-[#1a365d]" dir={ar ? 'rtl' : 'ltr'}>
+  return <div className="mx-auto max-w-4xl px-4 py-10 text-[#1a365d]" dir={ar ? 'rtl' : 'ltr'}>
     <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
       <h1 className="flex items-center gap-3 text-3xl font-bold"><Bell/>{ar ? 'مركز الإشعارات' : 'Notifications'}</h1>
       <div className="flex gap-4 text-sm">
@@ -58,7 +58,7 @@ function Inbox({ lang, seller }: { lang: string; seller: boolean }) {
       <label className="ms-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={unread} onChange={e => setUnread(e.target.checked)}/>{ar ? 'غير المقروء فقط' : 'Unread only'}</label>
     </div>
     <Items key={[filter,unread,revision].join('-')} lang={lang} seller={seller} type={filter === 'all' ? undefined : filter} unread={unread}/>
-  </main>;
+  </div>;
 }
 
 function Items({ lang, seller, type, unread }: { lang: string; seller: boolean; type?: Family; unread: boolean }) {
