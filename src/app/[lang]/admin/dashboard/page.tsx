@@ -10,9 +10,10 @@ import type { User } from '@/types';
 
 type Account = User & { id: string; status: 'active' | 'suspended' };
 
-export default function AdminDashboard({ params }: { params: Promise<{ lang: string }> }) {
+export default function AdminDashboard({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{section?:string}> }) {
     const { lang } = use(params);
-    return <AdminCenter lang={lang}><Accounts lang={lang}/></AdminCenter>;
+    const {section} = use(searchParams);
+    return <AdminCenter initialSection={section} lang={lang}><Accounts lang={lang}/></AdminCenter>;
 }
 function Accounts({lang}:{lang:string}) {
     const ar = lang === 'ar';

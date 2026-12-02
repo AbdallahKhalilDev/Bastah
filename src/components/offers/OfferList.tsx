@@ -16,8 +16,8 @@ type Offer = {
 type Mode = 'public' | 'seller' | 'admin';
 const button = 'rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50';
 
-export default function OfferList({lang, shop, mode='public', allowCreate=false}: {
-    lang: string; shop?: string; mode?: Mode; allowCreate?: boolean;
+export default function OfferList({lang, shop, mode='public', allowCreate=false, preview=false}: {
+    lang: string; shop?: string; mode?: Mode; allowCreate?: boolean; preview?: boolean;
 }) {
     const ar = lang === 'ar';
     const user = useAuthStore(s=>s.user);
@@ -27,14 +27,15 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false}
     const [version,refresh] = useState(0), [busy,setBusy] = useState(false);
     const [error,setError] = useState(''), [message,setMessage] = useState('');
     const [loaded,setLoaded] = useState(''), [editor,setEditor] = useState<Offer|'new'|null>(null);
-    const request = [endpoint, shop, page, version].join(':');
+    const limit = preview ? 3 : 12;
+    const request = [endpoint, shop, page, limit, version].join(':');
     useEffect(()=>{
         const controller = new AbortController();
-        api.get(endpoint,{params:{page,limit:12,shop:mode !== 'public' ? shop : undefined},signal:controller.signal})
+        api.get(endpoint,{params:{page,limit,shop:mode !== 'public' ? shop : undefined},signal:controller.signal})
           .then(({data})=>{ if (!controller.signal.aborted) {setOffers(data.offers);setTotal(data.total);setLoaded(request);setError('');} })
           .catch(e=>{if (!controller.signal.aborted) {setError(errorMessage(e));setLoaded(request);}});
         return ()=>controller.abort();
-    },[request,endpoint,shop,page,mode]);
+    },[request,endpoint,shop,page,mode,limit]);
     async function save(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (busy || !editor) return;
@@ -63,9 +64,11 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false}
         try {await api.patch(endpoint+'/'+offer._id,{isActive:!offer.isActive});refresh(v=>v+1);}
         catch(e){setMessage(errorMessage(e));} finally{setBusy(false);}
     }
+    if (preview && (loaded !== request || error || !offers.length)) return null;
     if (mode==='public' && shop && loaded===request && !error && !total) return null;
-    return <section id="offers" className="space-y-4 rounded-xl border bg-white p-5 text-[#1a365d]">
-      <h2 className="text-xl font-bold">{ar?'العروض الترويجية':'Promotions'}</h2>
+    return <section id="offers" className={preview ? "container mx-auto space-y-4 px-4 py-8 text-primary" : "space-y-4 rounded-xl border bg-white p-5 text-[#1a365d]"}>
+      <div className="flex flex-wrap items-baseline justify-between gap-3"><h2 className="text-xl font-bold">{ar?'العروض الترويجية':'Promotions'}</h2>
+      {preview && <Link className="font-bold underline" href={'/'+lang+'/offers'}>{ar?'جميع العروض':'Browse all offers'}</Link>}</div>
       {allowCreate && shop && <button className={button} onClick={()=>setEditor('new')}>{ar?'نشر حملة':'Post promotion'}</button>}
       {editor && <form key={editor==='new'?'new':editor._id} onSubmit={save} className="grid gap-3 sm:grid-cols-2">
         {(['titleAr','title','bodyAr','body'] as const).map((field,i)=><label key={field}>{(ar?['العنوان بالعربية','العنوان بالإنجليزية','النص بالعربية','النص بالإنجليزية']:['Arabic title','English title','Arabic message','English message'])[i]}
@@ -76,10 +79,10 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false}
       </form>}
       {message && <p role="status">{message}</p>}
       {loaded!==request ? <p>{ar?'جارٍ التحميل…':'Loading…'}</p> : error ? <p role="alert">{error} <button onClick={()=>refresh(v=>v+1)}>{ar?'إعادة المحاولة':'Retry'}</button></p>
-      : <div className="grid gap-3 sm:grid-cols-2">{offers.map(offer=>{
+      : <div className={preview ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-3 sm:grid-cols-2"}>{offers.map(offer=>{
         const canEdit = mode==='admin' || (mode==='seller' && offer.createdBy?._id === (user?.id || user?._id));
         const title = ar?offer.titleAr:offer.title;
-        return <article key={offer._id} className="space-y-2 rounded-lg border p-4">
+        return <article key={offer._id} className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
           <div className="text-sm">{offer.shop.name} {offer.shop.isVerified && (ar?'· موثّق':'· Verified')}</div>
           <h3 className="font-bold">{title}</h3><p>{ar?offer.bodyAr:offer.body}</p>
           <div className="text-sm">{ar?'حتى':'Until'} {new Date(offer.endsAt).toLocaleDateString(lang)}</div>
@@ -91,7 +94,7 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false}
           {(offer.isActive || mode==='admin') && <button disabled={busy} className={button} onClick={()=>void toggle(offer)}>{offer.isActive?(ar?'إيقاف':'Switch off'):(ar?'تشغيل':'Activate')}</button>}</div>}
         </article>;
       })}{!total && <p>{ar?'لا توجد حملات حاليًا.':'No promotions yet.'}</p>}</div>}
-      {(total>12 || page>1) && <nav className="flex gap-3"><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>{ar?'السابق':'Previous'}</button>{page}<button disabled={page*12>=total} onClick={()=>setPage(p=>p+1)}>{ar?'التالي':'Next'}</button></nav>}
+      {!preview && (total>limit || page>1) && <nav className="flex gap-3"><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>{ar?'السابق':'Previous'}</button>{page}<button disabled={page*limit>=total} onClick={()=>setPage(p=>p+1)}>{ar?'التالي':'Next'}</button></nav>}
     </section>;
 }
 

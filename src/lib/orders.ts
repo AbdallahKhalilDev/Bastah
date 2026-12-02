@@ -35,17 +35,24 @@ export function orderStatusConflict(error: unknown) {
     return axios.isAxiosError(error) && error.response?.status === 409;
 }
 
-export const orderStatus = (status: string, ar: boolean) => ar ? ({ pending: 'قيد الانتظار', accepted: 'تم القبول', ready: 'جاهز', delivering: 'جاري التوصيل', completed: 'مكتمل', cancelled: 'ملغي' } as Record<string, string>)[status] || status : status;
-export function nextStatuses(status: string, delivery: boolean): string[] {
-    switch (status) {
-        case 'pending': return ['accepted', 'cancelled'];
-        case 'accepted': return ['ready', 'cancelled'];
-        case 'ready': return [delivery ? 'delivering' : 'completed', 'cancelled'];
-        case 'delivering': return ['completed', 'cancelled'];
-        default: return [];
-    }
+export function orderStatus(status: string, ar: boolean, method?: 'pickup' | 'delivery') {
+    const delivery = method === 'delivery';
+    const labels: Record<string, string> = {
+        pending: ar ? 'بانتظار المتجر' : 'Waiting for the shop',
+        accepted: ar ? 'تم القبول' : 'Accepted',
+        ready: delivery ? (ar ? 'تم التجهيز' : 'Packed') : (ar ? 'جاهز للاستلام' : 'Ready for pickup'),
+        delivering: ar ? 'في الطريق إليك' : 'Out for delivery',
+        completed: delivery ? (ar ? 'تم التوصيل' : 'Delivered') : (ar ? 'تم الاستلام' : 'Picked up'),
+        cancelled: ar ? 'ملغي' : 'Cancelled',
+    };
+    return labels[status] || status;
 }
 
-export function orderSteps(delivery: boolean): string[] {
-    return delivery ? ['pending', 'accepted', 'ready', 'delivering', 'completed'] : ['pending', 'accepted', 'ready', 'completed'];
+export function actionLabel(status: string, ar: boolean, method: 'pickup' | 'delivery') {
+    if (status === 'accepted') return ar ? 'قبول الطلب' : 'Accept order';
+    if (status === 'cancelled') return ar ? 'إلغاء الطلب' : 'Cancel order';
+    if (status === 'ready') return method === 'delivery' ? (ar ? 'تأكيد التجهيز' : 'Mark packed') : (ar ? 'تأكيد الجاهزية للاستلام' : 'Mark ready for pickup');
+    if (status === 'delivering') return ar ? 'بدء التوصيل' : 'Start delivery';
+    if (status === 'completed') return method === 'delivery' ? (ar ? 'تأكيد التوصيل' : 'Confirm delivery') : (ar ? 'تأكيد الاستلام' : 'Confirm pickup');
+    return orderStatus(status, ar, method);
 }

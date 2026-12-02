@@ -80,7 +80,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         .then((data) => {
           if (!active) return;
           setCounts(data.counts);
-          setLiveSuggestions([...data.products.map(p=>({name:lang==='ar'?p.nameAr:p.name,type:'product' as const,product:p,path:'/products/'+p._id})), ...data.shops.map(s=>({name:s.name,type:'shop' as const,path:'/shops/'+s._id})), ...data.categories.map(c=>({name:lang==='ar'?c.nameAr:c.name,type:'category' as const,path:'/search?category='+c._id}))]);
+          setLiveSuggestions([...data.categories.filter(c=>c._id).map(c=>({name:lang==='ar'?c.nameAr:c.name,type:'category' as const,path:'/search?category='+c._id})), ...data.products.map(p=>({name:lang==='ar'?p.nameAr:p.name,type:'product' as const,product:p,path:'/products/'+p._id})), ...data.shops.map(s=>({name:s.name,type:'shop' as const,path:'/shops/'+s._id}))]);
         })
         .catch(() => {if(active)setLiveSuggestions([]);})
         .finally(() => {if(active)setIsSearching(false);});
@@ -208,7 +208,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                             className={`flex items-center gap-3 bg-gray-50 hover:bg-gray-100 border border-transparent hover:border-gray-200 p-3 px-4 rounded-xl transition-colors w-full ${lang === 'ar' ? 'flex-row text-right' : 'flex-row text-left'}`}
                           >
                             <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">{suggestion.product ? <ProductImage product={suggestion.product} alt="" sizes="40px"/> : <Tag className="m-2 size-5"/>}</span>
-                            <span className="font-bold text-[#1a365d]">{suggestion.name}</span>
+                            <span className="font-bold text-[#1a365d]">{suggestion.type === 'category' ? (lang==='ar'?'كل ما في ':'Everything in ') : ''}{suggestion.name}</span>
                             <span className={`text-xs font-bold px-2.5 py-1 rounded-md shadow-sm ${
                               suggestion.type === 'shop' 
                                 ? 'bg-indigo-700 text-white' 

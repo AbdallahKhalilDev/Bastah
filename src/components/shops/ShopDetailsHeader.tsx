@@ -22,47 +22,18 @@ export default function ShopDetailsHeader({ shop, lang }: ShopDetailsHeaderProps
   const isAr = lang === 'ar';
 
   return (
-    <div className="container mx-auto px-4 md:px-8 mt-8 mb-12">
-      <div className={`bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 md:p-12 flex flex-col md:flex-row items-center md:items-center gap-8 md:gap-12 ${isAr ? 'md:flex-row-reverse' : ''}`}>
-        
-        {/* Logo (Optional) */}
-        {shop.logoUrl ? (
-          <div className="w-32 h-32 md:w-48 md:h-48 rounded-full border border-gray-100 shadow-sm overflow-hidden bg-white flex-shrink-0 relative">
-            <Image src={shop.logoUrl} alt={shop.name} fill className="object-cover" sizes="192px" />
+    <header className="container mx-auto mt-5 mb-5 px-4 md:px-8">
+      <div className="flex items-center gap-4 rounded-2xl border border-slate-200 border-s-4 border-s-primary bg-white px-4 py-5 shadow-sm sm:gap-6 sm:p-7">
+        <div className="relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary text-3xl font-bold text-white sm:size-24">
+          {shop.logoUrl ? <Image src={shop.logoUrl} alt="" fill sizes="96px" className="object-contain bg-white"/> : shop.name.charAt(0)}
+        </div>
+        <div className="min-w-0">
+          <h1 className="break-words text-2xl font-extrabold text-primary sm:text-4xl">{shop.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600">
+            {(shop.address || shop.area) && <span className="inline-flex items-center gap-1.5"><MapPin size={16} aria-hidden/>{shop.address || shop.area}</span>}
+            <span className="inline-flex items-center gap-1.5"><Star size={16} className="text-amber-600" aria-hidden/>{shop.ratingCount ? shop.ratingAvg + ' (' + shop.ratingCount + ')' : (isAr?'لم يُقيّم بعد':'Not yet rated')}</span>
           </div>
-        ) : (
-          <div className="w-32 h-32 md:w-48 md:h-48 rounded-full border border-gray-100 shadow-sm bg-gradient-to-br from-[#1a365d] to-[#2b4c7e] flex items-center justify-center flex-shrink-0">
-            <span className="text-6xl text-white font-extrabold">{shop.name.charAt(0)}</span>
-          </div>
-        )}
-
-        {/* Shop Info */}
-        <div className={`flex-1 w-full ${isAr ? 'text-center md:text-right' : 'text-center md:text-left'}`}>
-          
-          <div className={`flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 ${isAr ? 'md:flex-row-reverse' : ''}`}>
-            <h1 className="text-3xl md:text-5xl font-extrabold text-[#1a365d]">
-              {shop.name}
-            </h1>
-            
-            <div className={`flex items-center justify-center gap-2 bg-yellow-50 px-5 py-2.5 rounded-2xl border border-yellow-100 ${isAr ? 'flex-row-reverse' : ''}`}>
-              <Star className="w-6 h-6 fill-[#eab308] text-[#eab308]" />
-              <span className="font-extrabold text-xl text-[#846b2b]">{shop.ratingCount ? shop.ratingAvg : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')}</span>
-            </div>
-          </div>
-
-          <p className="text-gray-600 text-lg mb-8 max-w-3xl font-medium leading-relaxed">
-            {shop.description}
-          </p>
-
-          <div className={`flex flex-wrap items-center justify-center md:justify-start gap-4 text-sm font-bold text-gray-600 ${isAr ? 'md:justify-end' : 'md:justify-start'}`}>
-            <div className={`flex items-center gap-2 bg-gray-50 px-4 py-2.5 rounded-xl border border-gray-200 ${isAr ? 'flex-row-reverse' : 'flex-row'}`}>
-              <MapPin className="w-5 h-5 text-[#1a365d]" />
-              <span>{shop.address || shop.area || (isAr ? 'الموقع غير محدد' : 'Location not provided')}</span>
-            </div>
-          </div>
-
         </div>
       </div>
-    </div>
-  );
+    </header>  );
 }

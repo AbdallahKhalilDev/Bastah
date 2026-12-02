@@ -2,6 +2,7 @@ import axios from 'axios';
 
 type Message = readonly [ar: string, en: string];
 const messages: Record<string, Message> = {
+    review_not_allowed: ['يمكنك تقييم المتجر بعد اكتمال طلب منه أو إذا ألغاه المتجر.', 'You can review this shop after an order is completed or cancelled by the shop.'],
     wrong_portal: ['استخدم صفحة الدخول الخاصة بنوع حسابك.', 'Use the sign-in page for your account type.'],
     account_suspended: ['حسابك موقوف. تواصل مع الدعم.', 'Your account is suspended. Contact support.'],
     too_many_attempts: ['محاولات دخول كثيرة. حاول بعد 15 دقيقة.', 'Too many sign-in attempts. Try again in 15 minutes.'],

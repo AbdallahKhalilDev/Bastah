@@ -1,3 +1,4 @@
+import OfferList from '@/components/offers/OfferList';
 import FeaturedStores from '@/components/home/FeaturedStores';
 import Hero from '@/components/home/Hero';
 import NewArrivals from '@/components/home/NewArrivals';
@@ -17,6 +18,7 @@ export default async function Home({
     <>
       <Hero dict={dict} lang={lang} />
       <TrendingProducts dict={dict} lang={lang} />
+      <OfferList lang={lang} preview />
       <NewArrivals dict={dict} lang={lang} />
       <FeaturedStores dict={dict} lang={lang} />
     </>

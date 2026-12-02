@@ -99,10 +99,6 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
               <div className="w-14 h-14 bg-gradient-to-br from-[#1a365d] to-[#2b4c7e] rounded-2xl flex items-center justify-center shadow-lg transform rotate-3">
                 <Bot className="w-7 h-7 text-white -rotate-3" />
               </div>
-              <span className="absolute -top-1 -right-1 flex h-4 w-4">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-4 w-4 bg-green-500 border-2 border-white"></span>
-              </span>
             </div>
             <div>
               <h1 className="text-xl font-extrabold text-[#1a365d] flex items-center gap-2">
@@ -110,15 +106,13 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
                 <Sparkles className="w-4 h-4 text-yellow-500" />
               </h1>
               <p className="text-sm text-gray-500 font-medium">
-                {isAr ? 'متصل وجاهز للمساعدة' : 'Online & ready to help'}
+                {isAr ? 'مساعد التسوق' : 'Shopping assistant'}
               </p>
             </div>
           </div>
-          <Link href={`/${lang}/products`}>
-            <button className="hidden sm:flex items-center gap-2 text-[#2b4c7e] bg-[#eaf1f8] px-4 py-2 rounded-xl font-bold hover:bg-[#d6e4f3] transition-colors">
+          <Link href={`/${lang}/products`} className="hidden sm:flex items-center gap-2 text-[#2b4c7e] bg-[#eaf1f8] px-4 py-2 rounded-xl font-bold hover:bg-[#d6e4f3] transition-colors">
               <ShoppingBag className="w-4 h-4" />
               {isAr ? 'تصفح المتجر' : 'Browse Store'}
-            </button>
           </Link>
         </div>
 

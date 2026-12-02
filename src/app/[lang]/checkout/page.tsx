@@ -39,7 +39,7 @@ function CheckoutContent({lang}:{lang:string}) {
   const router = useRouter();
 
   const mounted = useMounted();
-  const { items, isLoading:cartLoading, error:cartError, fetchCart, removeItem } = useCartStore();
+  const { items, isLoading:cartLoading, error:cartError, cartChangedOnReload, fetchCart, removeItem } = useCartStore();
   const token = useAuthStore((state) => state.token);
 
   const [areaError, setAreaError] = useState('');
@@ -131,10 +131,8 @@ function CheckoutContent({lang}:{lang:string}) {
         <h2 className="text-2xl font-bold text-[#1a365d] mb-4">
           {isAr ? 'عربة التسوق فارغة' : 'Your cart is empty'}
         </h2>
-        <Link href={`/${lang}`}>
-          <button className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold">
+        <Link href={`/${lang}/products`} className="bg-[#1a365d] text-white px-8 py-3 rounded-xl font-bold">
             {isAr ? 'العودة للتسوق' : 'Continue Shopping'}
-          </button>
         </Link>
       </div>
     );
@@ -230,7 +228,8 @@ function CheckoutContent({lang}:{lang:string}) {
 
   return (
     <div className="bg-[#f8fafc] min-h-screen pt-12 pb-20">
-      {(unavailable || checkoutIssue === 'item_unavailable' || checkoutIssue === 'out_of_stock' || checkoutIssue === 'cart') && <div role="alert" className="mx-auto max-w-6xl rounded-xl bg-amber-50 p-4">
+      {cartChangedOnReload && <p role="status" className="mx-auto max-w-6xl p-4">{isAr ? 'أُزيل عرض من السلة. راجع المبلغ المحدّث.' : 'A listing was removed from your cart. Review the updated amount.'}</p>}
+      {(unavailable || checkoutIssue === 'cart') && <div role="alert" className="mx-auto max-w-6xl rounded-xl bg-amber-50 p-4">
         <Link className="underline" href={'/'+lang+'/cart'}>{isAr ? 'راجع المنتجات غير المتاحة وأزلها من السلة' : 'Review and remove unavailable items in your cart'}</Link></div>}
       {checkoutIssue === 'unknown' && <p role="alert" className="mx-auto max-w-6xl p-4"><Link className="underline" href={'/'+lang+'/orders'}>{isAr ? 'تعذّر تأكيد النتيجة. تحقق من طلباتك أو أعد المحاولة.' : 'The result is uncertain. Check your orders or retry.'}</Link></p>}
       {checkoutIssue === 'no_delivery_to_area' && deliveryMethod === 'delivery' && <p role="alert" className="mx-auto max-w-6xl p-4">{isAr ? 'اختر منطقة أخرى أو الاستلام من المتجر.' : 'Choose another area or select pickup.'}</p>}

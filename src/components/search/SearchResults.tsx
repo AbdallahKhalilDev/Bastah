@@ -1,7 +1,7 @@
 'use client';
 import ProductCard from '@/components/products/ProductCard';
 import ShopCard from '@/components/shops/ShopCard';
-import { getCategories, searchGroup, searchMarketplace, searchProducts, type SearchType } from '@/lib/api';
+import { getCategories, searchGroup, searchMarketplace, searchProducts, type SearchType, type SearchCounts } from '@/lib/api';
 import type { Category, Product, Shop } from '@/types';
 import type { Dictionary } from '@/types/dictionary';
 import Link from 'next/link';
@@ -15,6 +15,7 @@ interface Results {
     total: number;
     shopCount: number;
     partialError?: boolean;
+    counts?: SearchCounts;
 }
 const empty: Results = {products: [], shops: [], categories: [], total: 0, shopCount: 0};
 
@@ -26,7 +27,8 @@ export default function SearchResults(props: {dict: Dictionary; lang: string}) {
 function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; params: URLSearchParams}) {
     const router = useRouter(), pathname = usePathname(), ar = lang === 'ar';
     const q = params.get('q') || '', category = params.get('category') || '';
-    const sort = params.get('sort') === 'name' ? 'name' : 'newest';
+    const requestedSort = params.get('sort');
+    const sort = requestedSort === 'name' || requestedSort === 'newest' ? requestedSort : q.trim() ? 'relevance' : 'newest';
     const page = Math.max(1, parseInt(params.get('page') || '1', 10) || 1);
     const value = params.get('type');
     const type: SearchType | null = value === 'shops' || value === 'categories' || value === 'products' ? value : null;
@@ -37,17 +39,13 @@ function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; param
     useEffect(() => {
         let active = true;
         async function load(): Promise<Results> {
-            if (type === 'shops') {
-                const {results, total} = await searchGroup(type, q, page);
-                return {...empty, shops: results, total};
+            if (type === 'products' && (requestedSort || !q.trim())) {
+                const [products, bundle] = await Promise.all([searchProducts(q, '', sort, page), searchMarketplace(q).catch(()=>null)]);
+                return {...empty, ...products, counts:bundle?.counts};
             }
-            if (type === 'categories') {
-                const {results, total} = await searchGroup(type, q, page);
-                return {...empty, categories: results, total};
-            }
-            if (type === 'products') {
-                const {results, total} = await searchGroup(type, q, page);
-                return {...empty, products: results, total};
+            if (type) {
+                const [group, bundle] = await Promise.all([searchGroup(type,q,page), searchMarketplace(q).catch(()=>null)]);
+                return {...empty, [type]:group.results, total:group.total, counts:bundle?.counts};
             }
             const [products, bundle, categories] = await Promise.allSettled([
                 searchProducts(q, category, sort, page),
@@ -56,13 +54,13 @@ function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; param
             ]);
             if (products.status === 'rejected') throw products.reason;
             const suggestions = bundle.status === 'fulfilled' ? bundle.value : null;
-            return {...products.value, shops: suggestions?.shops ?? [], shopCount: suggestions?.counts.shops ?? 0,
+            return {...products.value, counts:suggestions?.counts, shops: suggestions?.shops ?? [], shopCount: suggestions?.counts.shops ?? 0,
                 categories: categories.status === 'fulfilled' ? categories.value : [],
                 partialError: categories.status === 'rejected' || bundle.status === 'rejected'};
         }
         load().then(result => {if (active) setData(result);}).catch(() => {if (active) setError(true);});
         return () => {active = false;};
-    }, [q, category, sort, page, type, retry]);
+    }, [q, category, sort, requestedSort, page, type, retry]);
     function url(values: Record<string, string>) {
         const next = new URLSearchParams(params);
         for (const [key, value] of Object.entries(values)) {
@@ -75,11 +73,13 @@ function ResultPage({dict, lang, params}: {dict: Dictionary; lang: string; param
     return <div className="mx-auto min-h-screen max-w-7xl px-4 py-10">
         <h1 className="mb-6 text-3xl font-bold">{type ? labels[type] : ar ? 'البحث' : 'Search'} {q}</h1>
         {type && <Link className="mb-4 inline-block underline" href={url({type: '', page: '1'})}>{ar ? 'جميع النتائج' : 'All results'}</Link>}
-        {!type && <div className="mb-8 flex flex-wrap gap-4 rounded-2xl bg-white p-5">
-            <label>{ar ? 'التصنيف' : 'Category'}<select className="block rounded-lg border p-2" value={category} onChange={e => router.push(url({category:e.target.value,page:'1'}))}>
-                <option value="">{ar ? 'الكل' : 'All'}</option>{data?.categories.map(c => <option key={c._id} value={c._id}>{ar ? c.nameAr : c.name}</option>)}</select></label>
+        {data?.counts && <nav className="mb-5 flex flex-wrap gap-4" aria-label={ar?'مجموعات البحث':'Search groups'}>{(['products','shops','categories'] as const).map(group=>
+          <Link key={group} className="font-semibold underline" aria-current={group===type?'page':undefined} href={url({type:group,page:'1',category:'',sort:''})}>{labels[group]} ({data.counts![group]})</Link>)}</nav>}
+        {(!type || type === 'products') && <div className="mb-8 flex flex-wrap gap-4 rounded-2xl bg-white p-5">
+            {!type && <label>{ar ? 'التصنيف' : 'Category'}<select className="block rounded-lg border p-2" value={category} onChange={e => router.push(url({category:e.target.value,page:'1'}))}>
+                <option value="">{ar ? 'الكل' : 'All'}</option>{data?.categories.map(c => <option key={c._id} value={c._id}>{ar ? c.nameAr : c.name}</option>)}</select></label>}
             <label>{ar ? 'الترتيب' : 'Sort'}<select className="block rounded-lg border p-2" value={sort} onChange={e => router.push(url({sort:e.target.value,page:'1'}))}>
-                <option value="newest">{ar ? 'الأحدث' : 'Newest'}</option><option value="name">{ar ? 'الاسم بالإنجليزية' : 'English name'}</option></select></label>
+                {q.trim() && <option value="relevance">{ar ? 'أفضل تطابق' : 'Best match'}</option>}<option value="newest">{ar ? 'الأحدث' : 'Newest'}</option><option value="name">{ar ? 'الاسم بالإنجليزية' : 'English name'}</option></select></label>
             <button onClick={() => router.push(url({category:'',sort:'',page:'1'}))}>{ar ? 'مسح الفلاتر' : 'Clear filters'}</button>
         </div>}
         {error ? <p role="alert">{ar ? 'تعذر تحميل النتائج.' : 'Unable to load results.'} {retryButton}</p> :

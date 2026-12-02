@@ -1,6 +1,7 @@
 'use client';
 import OfferList from '@/components/offers/OfferList';
 import AccountGate from '@/components/auth/AccountGate';
+import ShopReviews from '@/components/shops/ShopReviews';
 import OrdersView from '@/components/orders/OrdersView';
 import api, { searchProducts } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -31,7 +32,7 @@ function Dashboard({ lang, initialTab }: {
     lang: string;
 }) {
     const ar = lang === 'ar', user = useAuthStore(s => s.user);
-    const sections = ['products', 'orders', 'settings', 'newShop', 'catalog', 'campaigns'] as const;
+    const sections = ['products', 'orders', 'settings', 'newShop', 'catalog', 'campaigns', 'reviews'] as const;
     const [tab, setTab] = useState(sections.find(value => value === initialTab) || 'products');
     function saveLocation(tab: typeof sections[number], id: string) {
         const url = new URL(window.location.href);
@@ -116,8 +117,8 @@ function Dashboard({ lang, initialTab }: {
  {[[ar?'الطلبات خلال الفترة':'Orders placed',stats.orders[period]],[ar?'طلبات بانتظار القبول':'Pending orders',stats.orders.byStatus.pending],[ar?'قيمة الطلبات المكتملة نقدًا':'Value of completed orders (cash)',stats.completedValue[period]+' ₪']].map(([label,value])=><div key={label} className="rounded-xl bg-white p-4 shadow-sm"><p className="text-sm">{label}</p><strong className="text-2xl">{value}</strong></div>)}
  <button className="rounded-xl bg-[#1a365d] p-4 text-start text-white" onClick={()=>{setStale(true);setPage(1);setTab('products');saveLocation('products',shopId);}}>{ar?'أسعار تحتاج تأكيدًا':'Prices to confirm'}<strong className="block text-2xl">{stats.listings.stale}</strong></button></div>{stats.topProducts?.length > 0 && <details className="mb-5 rounded-lg border bg-white p-3"><summary>{ar?"الأكثر مبيعًا خلال آخر 30 يومًا":"Top products over the last 30 days"}</summary><ol className="mt-2 space-y-1">{stats.topProducts.map(item=><li key={item.product}>{ar?item.productNameAr || item.productName:item.productName} · {item.quantity}</li>)}</ol></details>}</>}
  <nav aria-label={ar ? 'أقسام مركز البائع' : 'Seller center sections'} className="flex flex-wrap gap-1 border-b border-[#dce4ee] mb-6">
- {sections.map(value => <button key={value} aria-current={tab === value ? 'page' : undefined} className={`flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-colors ${tab === value ? 'border-[#1a365d] text-[#1a365d]' : 'border-transparent text-[#718198] hover:text-[#1a365d]'}`} onClick={() => {setTab(value);saveLocation(value,shopId);}}>{value === 'products' ? <Package size={17}/> : <ShoppingBag size={17}/>} {value === 'products' ? (ar ? 'المنتجات والأسعار' : 'Products and prices') : value === 'campaigns' ? (ar?'الحملات الترويجية':'Promotions') : value === 'orders' ? (ar ? 'الطلبات الواردة' : 'Incoming orders') : value === 'settings' ? (ar?'إعدادات المتجر':'Shop settings') : value === 'newShop' ? (ar?'متجر جديد':'New shop') : (ar?'منتجاتي':'My catalog')}</button>)}
- </nav> {tab === 'campaigns' ? <OfferList key={shopId} lang={lang} shop={shopId || undefined} mode="seller" allowCreate={!!shop?.isActive && !shop.lock}/> : tab === 'catalog' ? <CreatedProducts ar={ar}/> : tab === 'newShop' || (tab === 'settings' && shop) ? <ShopSettings key={tab + shopId} ar={ar} shop={tab === 'settings' ? shop : undefined} onSaved={updated=>{
+ {sections.map(value => <button key={value} aria-current={tab === value ? 'page' : undefined} className={`flex items-center gap-2 px-4 py-3 text-sm font-bold border-b-2 transition-colors ${tab === value ? 'border-[#1a365d] text-[#1a365d]' : 'border-transparent text-[#718198] hover:text-[#1a365d]'}`} onClick={() => {setTab(value);saveLocation(value,shopId);}}>{value === 'products' ? <Package size={17}/> : <ShoppingBag size={17}/>} {value === 'products' ? (ar ? 'المنتجات والأسعار' : 'Products and prices') : value === 'campaigns' ? (ar?'الحملات الترويجية':'Promotions') : value === 'orders' ? (ar ? 'الطلبات الواردة' : 'Incoming orders') : value === 'reviews' ? (ar?'تقييمات المتجر':'Shop reviews') : value === 'settings' ? (ar?'إعدادات المتجر':'Shop settings') : value === 'newShop' ? (ar?'متجر جديد':'New shop') : (ar?'منتجاتي':'My catalog')}</button>)}
+ </nav> {tab === 'reviews' ? (shop && <ShopReviews manage shop={shop._id} name={shop.name} lang={lang} lockReason={shop.lock ? shop.lock.reason || '' : undefined}/>) : tab === 'campaigns' ? <OfferList key={shopId} lang={lang} shop={shopId || undefined} mode="seller" allowCreate={!!shop?.isActive && !shop.lock}/> : tab === 'catalog' ? <CreatedProducts ar={ar}/> : tab === 'newShop' || (tab === 'settings' && shop) ? <ShopSettings key={tab + shopId} ar={ar} shop={tab === 'settings' ? shop : undefined} onSaved={updated=>{
  setShops(current=>current.some(item=>item._id===updated._id)?current.map(item=>item._id===updated._id?updated:item):[...current,updated]);
  setShopId(updated._id);localStorage.setItem(shopKey,updated._id);setPage(1);setTab('settings');saveLocation('settings',updated._id);setVersion(v=>v+1);
  }}/> : tab === 'orders' ? <><label className="flex gap-2"><input type="checkbox" checked={allOrders} onChange={e=>setAllOrders(e.target.checked)}/>{ar?"عرض طلبات جميع متاجري":"Show orders from all my shops"}</label><OrdersView lang={lang} seller shop={allOrders ? undefined : shopId || undefined}/></> : <>

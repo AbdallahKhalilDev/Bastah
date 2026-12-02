@@ -65,11 +65,17 @@ export interface PaginatedResponse<T> {
   data: T[]; // Helper field, actual response keys vary (e.g., 'products')
 }
 
+export type OrderActor = 'customer' | 'seller' | 'admin';
 export interface Order {
+  nextActions?: string[];
+  statusHistory?: {status: string; at: string; by: OrderActor}[];
+  cancelledBy?: OrderActor | null;
+  cancelReason?: string;
   _id: string; createdAt: string; status: string; deliveryMethod: 'pickup' | 'delivery';
   shop: Shop; subtotal: number; deliveryFee: number; total: number;
   contactPhone?: string; note?: string;
   deliveryAddress?: { area?: { name: string; nameAr: string }; details?: string };
   items: { productName: string; productNameAr: string; quantity: number; priceAtOrder: number }[];
 }
-export interface Review { _id: string; rating: number; comment?: string; author: { _id?:string; name: string }; createdAt: string }
+export interface ReviewReply { text: string; createdAt: string; updatedAt: string }
+export interface Review { reply?: ReviewReply | null; _id: string; rating: number; comment?: string; author: { _id?:string; name: string }; createdAt: string }

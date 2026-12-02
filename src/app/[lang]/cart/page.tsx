@@ -14,7 +14,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
   const isAr = lang === 'ar';
 
   const mounted = useMounted();
-  const { items, removeItem, updateQuantity, getTotalPrice, isLoading, error, clearCart } = useCartStore();
+  const { items, cartChangedOnReload, removeItem, updateQuantity, getTotalPrice, isLoading, error, clearCart } = useCartStore();
 
 
   if (!mounted) return <div className="min-h-screen bg-[#f8fafc] pt-20" />;
@@ -40,6 +40,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
         </div>
 
         <button disabled={isLoading} className="underline mb-4" onClick={()=>{if(confirm(isAr?'إفراغ السلة؟':'Clear cart?'))void clearCart().catch(()=>{});}}>{isAr?'إفراغ السلة':'Clear cart'}</button>
+        {cartChangedOnReload && <p role="status" className="mb-4 rounded-lg bg-amber-50 p-3">{isAr ? 'تغيّرت السلة وأُزيل عرض منها.' : 'Your cart changed and a listing was removed.'}</p>}
         {error && <p role="alert" className="text-red-700 p-4">{error}</p>}
         {items.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center shadow-sm border border-gray-100 flex flex-col items-center">

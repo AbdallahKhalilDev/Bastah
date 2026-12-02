@@ -4,6 +4,8 @@ import Link from 'next/link';
 import api from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/store/useAuthStore';
+import { ShopReply } from '@/components/shops/ShopReviews';
+import type { ReviewReply } from '@/types';
 import OrdersView from '@/components/orders/OrdersView';
 import OfferList from '@/components/offers/OfferList';
 import AccountSecurity from '@/components/auth/AccountSecurity';
@@ -18,6 +20,7 @@ type Resource = 'shops'|'products'|'categories'|'areas'|'listings'|'reviews';
 interface Entry {
   _id:string; name?:string; nameAr?:string; isVerified?:boolean; lock?:{reason:string}; isActive?:boolean; isFeatured?:boolean;
   product?:{name:string;nameAr:string}; shop?:{name:string}; price?:number; inStock?:boolean; rating?:number; comment?:string;
+  reply?: ReviewReply | null;
   author?:{name:string}; owner?:{name:string}; productCount?:number; shopCount?:number;
 }
 const button='rounded-lg border px-3 py-2 text-sm disabled:opacity-50';
@@ -34,14 +37,14 @@ function usePage<T>(url:string, page:number, revision:number) {
   return result?.key===key ? result : undefined;
 }
 
-export default function AdminCenter({lang,children}:{lang:string;children:ReactNode}) {
+export default function AdminCenter({lang,children,initialSection}:{lang:string;children:ReactNode;initialSection?:string}) {
   const ar=lang==='ar', {user,token,isLoading,logout}=useAuthStore();
-  const [section,setSection]=useState<Section>('stats');
+  const [section,setSection]=useState<Section>(initialSection && Object.hasOwn(modules, initialSection) ? initialSection as Section : 'stats');
   if(isLoading)return <p role="status" className="p-8">{ar?'جارٍ التحميل…':'Loading…'}</p>;
   if(!token || user?.role!=='admin')return <Link className="block p-8 underline" href={'/'+lang+'/admin/login'}>{ar?'دخول الإدارة':'Admin login'}</Link>;
   return <div className="mx-auto max-w-7xl px-4 py-8 text-[#1a365d]"><header className="mb-5 flex justify-between"><h1 className="text-2xl font-bold">{ar?'مركز الإدارة':'Admin center'}</h1><button onClick={logout}>{ar?'تسجيل الخروج':'Sign out'}</button></header>
     <div className="grid items-start gap-5 md:grid-cols-[12rem_minmax(0,1fr)]"><nav className="flex flex-wrap gap-1 rounded-xl border bg-white p-2 md:flex-col">
-    {(Object.keys(modules) as Section[]).map(id=><button key={id} aria-current={id===section?'page':undefined} className={'rounded-md px-3 py-2 text-start '+(id===section?'bg-[#1a365d] text-white':'')} onClick={()=>setSection(id)}>{modules[id][ar?0:1]}</button>)}</nav>
+    {(Object.keys(modules) as Section[]).map(id=><button key={id} aria-current={id===section?'page':undefined} className={'rounded-md px-3 py-2 text-start '+(id===section?'bg-[#1a365d] text-white':'')} onClick={()=>{setSection(id); const url=new URL(window.location.href);url.searchParams.set('section',id);window.history.replaceState(window.history.state,'',url);}}>{modules[id][ar?0:1]}</button>)}</nav>
     <section key={token+section} className="space-y-3">
     {section==='users'?children:section==='stats'?<Stats ar={ar}/>:section==='security'?<AccountSecurity ar={ar} saving={false}/>:section==='orders'?<OrdersView lang={lang} seller/>:
      section==='offers'?<OfferList lang={lang} mode="admin"/>:section==='announcements'?<Announcement ar={ar}/>:<Resources section={section} lang={lang}/>}
@@ -84,6 +87,7 @@ function Resources({section,lang}:{section:Resource;lang:string}) {
     {r?.data?.[section]?.map(row=><article key={row._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-4">
       <div><strong>{(ar && row.nameAr) || row.name || (ar && row.product?.nameAr) || row.product?.name || row.author?.name}</strong>
         <p>{row.owner?.name || row.shop?.name} {row.rating!=null && row.rating+'/5'} {row.comment}</p>
+        {section==='reviews' && row.reply && <ShopReply reply={row.reply} name={row.shop?.name} lang={lang}/>}
         {row.price!=null && <p>{row.price} ₪ · {row.inStock?(ar?'متوفر':'Available'):(ar?'غير متوفر':'Out of stock')}</p>}
         {row.lock && <p>{row.lock.reason}</p>}
         {tax && <small>{ar?'عدد الاستخدامات':'Usage count'} · {row.productCount ?? row.shopCount}</small>}
@@ -98,6 +102,7 @@ function Resources({section,lang}:{section:Resource;lang:string}) {
           void mutate(()=>api.patch(base+'/'+row._id+'/lock',{locked:!row.lock,reason}));
         }}>{row.lock?(ar?'فك القفل':'Unlock'):(ar?'قفل':'Lock')}</button>
         {row.isActive && <button className={button} onClick={()=>setShop(row._id)}>{ar?'حملات المتجر':'Shop promotions'}</button>}</>}
+      {section==='reviews' && row.reply && <button className={button} onClick={()=>{if(window.confirm(ar?'حذف ردّ المتجر؟':'Remove shop reply?'))void mutate(()=>api.delete('/reviews/'+row._id+'/reply'));}}>{ar?'حذف الرد':'Remove reply'}</button>}
       {section==='reviews' && <button className={button} onClick={()=>{if(window.confirm(ar?'حذف التقييم؟':'Delete review?'))void mutate(()=>api.delete('/reviews/'+row._id));}}>{ar?'حذف':'Delete'}</button>}
       </fieldset></article>)}
     {r?.data?.[section]?.length===0 && <p>{ar?'لا توجد نتائج':'No results'}</p>}

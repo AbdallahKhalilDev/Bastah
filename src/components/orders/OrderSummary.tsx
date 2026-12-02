@@ -14,7 +14,7 @@ export default function OrderSummary({ order, lang }: { order: Order; lang: stri
         <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
                 <h2 className="break-words text-lg font-bold">{order.shop?.name || (ar ? 'طلب المتجر' : 'Store order')}</h2>
-                <span className={'rounded-full px-3 py-1 text-sm font-bold ' + tone}>{orderStatus(order.status, ar)}</span>
+                <span className={'rounded-full px-3 py-1 text-sm font-bold ' + tone}>{orderStatus(order.status, ar, order.deliveryMethod)}</span>
             </div>
             <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-slate-600">
                 <span>{ar ? 'رقم الطلب' : 'Order'} <bdi dir="ltr">{order._id.slice(-8)}</bdi></span>

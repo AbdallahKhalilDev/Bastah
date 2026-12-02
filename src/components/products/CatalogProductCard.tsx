@@ -34,7 +34,7 @@ export default function CatalogProductCard({ product, lang, isNew = false }: { p
         <h2 className="text-base sm:text-lg font-bold leading-7 text-[#173353]"><Link href={href} className="line-clamp-2 transition-colors duration-300 hover:text-[#8a713a]">{name}</Link></h2>
         <div className="mt-auto pt-4">
           <Link href={href} className="group/offer flex min-h-12 items-center justify-between gap-2 rounded-full bg-[#1a365d] ps-3 sm:ps-4 pe-1.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-[0_5px_14px_-7px_rgba(26,54,93,0.45)] transition-[background-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#254b77] active:scale-[0.98]">
-            <span className="sm:hidden whitespace-nowrap">{ar ? 'العروض' : 'Offers'}</span><span className="hidden sm:inline whitespace-nowrap">{ar ? 'عرض العروض' : 'View offers'}</span>
+            <span>{ar ? 'قارن الأسعار' : 'Compare prices'}</span>
             <span className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-[#b59a60] text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/offer:-translate-y-0.5"><Arrow className="size-[18px]" strokeWidth={1.6} aria-hidden="true"/></span>
           </Link>
         </div>

@@ -1,17 +1,9 @@
 'use client';
 
 import { Banknote, Package, Phone, Store, Truck } from 'lucide-react';
-import { nextStatuses, orderStatus } from '@/lib/orders';
+import { actionLabel, orderStatus } from '@/lib/orders';
 import type { Order } from '@/types';
 import OrderTracking from './OrderTracking';
-
-const actionLabels: Record<string, [string, string]> = {
-    accepted: ['قبول الطلب', 'Accept order'],
-    ready: ['تأكيد الجاهزية', 'Mark ready'],
-    delivering: ['بدء التوصيل', 'Start delivery'],
-    completed: ['تأكيد الاستلام', 'Mark completed'],
-    cancelled: ['إلغاء الطلب', 'Cancel order'],
-};
 
 export default function OrderReceipt({ order, lang, seller, busy, onChange }: {
     order: Order;
@@ -22,7 +14,8 @@ export default function OrderReceipt({ order, lang, seller, busy, onChange }: {
 }) {
     const ar = lang === 'ar';
     const delivery = order.deliveryMethod === 'delivery';
-    const actions = seller ? nextStatuses(order.status, delivery) : order.status === 'pending' ? ['cancelled'] : [];
+    const actions = order.nextActions ?? [];
+    const phone = seller ? order.contactPhone : order.shop?.phone;
     const area = order.deliveryAddress?.area;
     const money = new Intl.NumberFormat(ar ? 'ar-PS' : 'en', {
         style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2,
@@ -44,9 +37,9 @@ export default function OrderReceipt({ order, lang, seller, busy, onChange }: {
                     </p>
                 </div>
             </div>
-            <strong className={'rounded-full px-3 py-1.5 text-sm '+statusColor}>{orderStatus(order.status, ar)}</strong>
+            <strong className={'rounded-full px-3 py-1.5 text-sm '+statusColor}>{orderStatus(order.status, ar, order.deliveryMethod)}</strong>
         </header>
-        {!seller && <OrderTracking order={order} ar={ar}/>}
+        <OrderTracking order={order} ar={ar}/>
         <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[minmax(0,3fr)_minmax(15rem,2fr)]">
             <section className="min-w-0">
                 <h3 className="mb-3 flex items-center gap-2 font-bold"><Package size={18} aria-hidden/>{ar ? 'المنتجات المطلوبة' : 'Items ordered'}</h3>
@@ -72,10 +65,10 @@ export default function OrderReceipt({ order, lang, seller, busy, onChange }: {
                 </dl>
             </section>
         </div>
-        {(order.shop?.phone || actions.length>0) && <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 sm:px-7">
-            {order.shop?.phone && <a className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-bold hover:underline" href={'tel:'+order.shop.phone}><Phone size={16} aria-hidden/>{ar?'اتصل بالمتجر':'Call store'}</a>}
+        {(phone || actions.length>0) && <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-5 py-3 sm:px-7">
+            {phone && <a className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-bold hover:underline" href={'tel:'+phone}><Phone size={16} aria-hidden/>{seller ? (ar?'اتصل بالزبون':'Call customer') : (ar?'اتصل بالمتجر':'Call store')}</a>}
             <div className="ms-auto flex flex-wrap gap-2">{actions.map(status=><button key={status} disabled={busy} onClick={()=>onChange(order._id,status)}
-                className={'rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50 '+(status==='cancelled'?'border-red-100 text-red-700 hover:bg-red-50':'border-[#193658] bg-[#193658] text-white')}>{actionLabels[status][ar?0:1]}</button>)}</div>
+                className={'rounded-lg border px-3 py-2 text-sm font-bold disabled:opacity-50 '+(status==='cancelled'?'border-red-100 text-red-700 hover:bg-red-50':'border-[#193658] bg-[#193658] text-white')}>{actionLabel(status, ar, order.deliveryMethod)}</button>)}</div>
         </footer>}
     </article>;
 }

@@ -21,8 +21,8 @@ export function destination(item: NotificationItem, seller: boolean) {
     const id = (value?: string) => value && /^[a-f\d]{24}$/i.test(value) ? value : undefined;
     const shop = id(link.shop), product = id(link.product), order = id(link.order);
     if (item.type === 'order' && order) return (seller ? '/seller/orders' : '/orders') + '?id=' + order;
-    if (['price_drop','back_in_stock'].includes(item.event)) return product ? '/products/' + product : '/cart';
-    if (item.event === 'new_review' && shop) return '/shops/' + shop + '?tab=reviews#reviews';
+    if (['price_drop','back_in_stock'].includes(item.event)) return product ? '/products/' + product + (id(link.listing) ? '?listing=' + id(link.listing) : '') : '/cart';
+    if (['review_reply','new_review'].includes(item.event) && shop) return '/shops/' + shop + '?tab=reviews#reviews';
     if (item.type === 'offer') return product ? '/products/' + product : shop ? '/shops/' + shop + '#offers' : undefined;
     if (item.type === 'account') return '/seller/dashboard' + (shop ? '?shop=' + shop : '?tab=catalog');
 }

@@ -6,7 +6,7 @@
   --color-muted: #475569;
   --color-success: #166534;
   --color-danger: #991b1b;
-  --color-focus: #846b2b;
+  --color-focus: var(--color-primary);
   --color-primary-dark: #1e3a5f;
   --color-secondary: #e2e8f0; /* light blue/gray background */
   --color-accent: #eab308; /* yellow accent */
@@ -36,7 +36,13 @@
 }
 button:not(:disabled), a, select { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .5; }
-:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+:focus-visible {
+  outline: 1px solid var(--color-focus);
+  outline-offset: 0;
+  box-shadow: 0 0 0 3px var(--color-blue-100);
+}
+/* The shop search wrapper supplies the visible focus ring for its input. */
+#shop-product-search:focus-visible { outline: none; box-shadow: none; }
 
 @media (width < 48rem) {
   body:has([data-product-cart-bar]) {

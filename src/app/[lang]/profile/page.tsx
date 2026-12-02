@@ -214,7 +214,7 @@ function ProfileContent({lang}:{lang:string}) {
                           order.status === 'cancelled' ? 'bg-red-500' :
                           'bg-blue-500'
                         }`}></div>
-                        <span>{orderStatus(order.status, isAr)}</span>
+                        <span>{orderStatus(order.status, isAr, order.deliveryMethod)}</span>
                       </div>
                     </div>
 

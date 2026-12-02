@@ -4,7 +4,7 @@ import api from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import { useAuthStore } from '@/store/useAuthStore';
 import { destination, useNotificationStore, type Family, type NotificationItem } from '@/store/useNotificationStore';
-import { Bell, CheckCheck, Trash2 } from 'lucide-react';
+import { Bell, MessageCircle, CheckCheck, Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
@@ -99,7 +99,7 @@ function Items({ lang, seller, type, unread }: { lang: string; seller: boolean; 
         const path = destination(item,seller);
         if (path) router.push('/' + lang + path);
       }}>
-        <div className="flex items-center gap-2">{!item.readAt && <span aria-label={ar ? 'غير مقروء' : 'Unread'} className="size-2 shrink-0 rounded-full bg-blue-700"/>}
+        <div className="flex items-center gap-2">{item.event === 'review_reply' && <MessageCircle size={16} aria-hidden/>}{!item.readAt && <span aria-label={ar ? 'غير مقروء' : 'Unread'} className="size-2 shrink-0 rounded-full bg-blue-700"/>}
           <span className={item.readAt ? 'font-medium' : 'font-bold'}>{ar ? item.titleAr || item.title : item.title}</span>
         </div>
         <p className="my-1 whitespace-pre-line break-words text-sm text-slate-700">{ar ? item.bodyAr || item.body : item.body}</p>

@@ -76,9 +76,6 @@ test('reading all notifications uses PATCH and refreshes the badge independently
  assert.equal(store.getState().unreadCount,102);
  assert.equal(store.getState().notifications.length,0);
 });
-test('order transitions respect terminal states and pickup versus delivery',()=>{
- const {nextStatuses}=runtime().load('src/lib/orders.ts');assert.deepEqual(Array.from(nextStatuses('completed',true)),[]);assert.deepEqual(Array.from(nextStatuses('cancelled',true)),[]);assert.deepEqual(Array.from(nextStatuses('ready',false)),['completed','cancelled']);assert.deepEqual(Array.from(nextStatuses('ready',true)),['delivering','cancelled']);
-});
 test('checkout receipt links retain each distinct order and reject incomplete or oversized lists',()=>{
  const {receiptIds}=runtime().load('src/lib/orders.ts');
  const ids=Array.from({length:21},(_,i)=>i.toString(16).padStart(24,'0'));
@@ -100,16 +97,15 @@ test('customer order summaries link to their own receipt and omit private delive
    assert.doesNotMatch(html,/private-(street|phone|note)/);
  }
 });
-test('customer tracking follows the permitted fulfillment path for delivery and pickup',()=>{
- const {orderSteps,nextStatuses}=runtime().load('src/lib/orders.ts');
- for(const delivery of [true,false]){
-   const steps=Array.from(orderSteps(delivery));
-   assert.equal(steps[0],'pending');
-   assert.equal(steps.at(-1),'completed');
-   assert.equal(steps.includes('delivering'),delivery);
-   assert.equal(steps.includes('cancelled'),false);
-   for(let i=1;i<steps.length;i++)assert.ok(nextStatuses(steps[i-1],delivery).includes(steps[i]));
- }
+test('order tracking displays recorded events and handles legacy orders',()=>{
+ const Tracking=runtime().load('src/components/orders/OrderTracking.tsx').default;
+ const {renderToStaticMarkup}=loadPackage('react-dom/server'),{createElement}=loadPackage('react');
+ const at='2026-01-01T09:00:00Z';
+ const order={createdAt:at,status:'completed',deliveryMethod:'delivery',statusHistory:[{status:'pending',at,by:'customer'},{status:'completed',at,by:'seller'}]};
+ const render=o=>renderToStaticMarkup(createElement(Tracking,{order:o,ar:false}));
+ assert.match(render(order),/Delivered/);assert.doesNotMatch(render(order),/Out for delivery/);
+ const legacy=render({...order,statusHistory:[]});assert.match(legacy,/Order placed/);assert.equal((legacy.match(/<time /g)||[]).length,1);
+ assert.match(render({...order,status:'cancelled',cancelReason:'Sold out',cancelledBy:'seller'}),/Sold out/);
 });
 test('chat rejects anonymous, malformed, oversized, and cross-origin requests before provider calls',async()=>{
  let calls=0;const {POST}=runtime({fetch:async()=>{calls++;throw new Error('unexpected');}}).load('src/app/api/chat/route.ts');
@@ -232,4 +228,38 @@ test('delivery quotes distinguish unknown and unsupported fees from verified fre
  assert.equal(deliveryQuote('delivery','free',zones).fee,0);
  assert.equal(deliveryQuote('delivery','paid',zones).fee,10);
  assert.equal(deliveryQuote('delivery','paid',[{area:{_id:'paid'},fee:null}]).fee,null);
+});
+
+test('receipts use only server-authorized actions and the correct contact for each viewer', () => {
+ const Receipt=runtime({'./OrderTracking':()=>null}).load('src/components/orders/OrderReceipt.tsx').default;
+ const {renderToStaticMarkup}=loadPackage('react-dom/server'), {createElement}=loadPackage('react');
+ const base={_id:'a'.repeat(24),createdAt:'2026-01-01T09:00:00Z',shop:{name:'Shop',phone:'store'},contactPhone:'buyer',
+   status:'pending',deliveryMethod:'pickup',items:[],subtotal:10,total:10};
+ const render=(actions,seller)=>renderToStaticMarkup(createElement(Receipt,{order:{...base,nextActions:actions},lang:'en',seller,busy:false,onChange() {}}));
+ assert.doesNotMatch(render(undefined,false),/<button/);
+ assert.doesNotMatch(render([],true),/<button/);
+ const customer=render(['cancelled'],false);
+ assert.match(customer,/Cancel order/); assert.doesNotMatch(customer,/Accept order/); assert.match(customer,/href="tel:store"/);
+ const seller=render(['accepted','cancelled'],true);
+ assert.match(seller,/Accept order/); assert.match(seller,/href="tel:buyer"/); assert.doesNotMatch(seller,/href="tel:store"/);
+});
+
+test('a cart refresh reports removed listings and clears the notice when accounts change',async()=>{
+ const t=transport(),r=runtime({axios:t.axios});
+ const auth=r.load('src/store/useAuthStore.ts').useAuthStore;
+ auth.setState({isAuthenticated:true,token:'A'});
+ const cart=r.load('src/store/useCartStore.ts').useCartStore;
+ cart.setState({items:[{listing:{_id:'old'},quantity:1}]});
+ const pending=cart.getState().fetchCart();
+ t.requests[0].resolve({data:{cart:{items:[]}}});await pending;
+ assert.equal(cart.getState().cartChangedOnReload,true);
+ auth.getState().logout();assert.equal(cart.getState().cartChangedOnReload,false);
+});
+
+test('review and stock notifications link to the right shop or listing',()=>{
+ const t=transport(),{destination}=runtime({axios:t.axios}).load('src/store/useNotificationStore.ts');
+ const shop='1'.repeat(24), product='2'.repeat(24), listing='3'.repeat(24);
+ assert.equal(destination({event:'review_reply',link:{shop}},false),'/shops/'+shop+'?tab=reviews#reviews');
+ assert.equal(destination({event:'back_in_stock',link:{product,listing}},false),'/products/'+product+'?listing='+listing);
+ assert.equal(destination({event:'review_reply',link:{shop:'invalid'}},false),undefined);
 });
