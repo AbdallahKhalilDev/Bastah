@@ -81,7 +81,7 @@ export default function SellerProfile({ params }: { params: Promise<{ lang: stri
                 <AccountSecurity ar={ar} saving={saving}/>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-6 py-5 sm:px-8">
                     <Link href={'/' + lang + '/seller/dashboard'} className="text-sm font-bold text-[#1a365d] underline underline-offset-4">{ar ? 'لوحة البائع' : 'Seller dashboard'}</Link>
-                    <button type="button" onClick={() => { logout(); router.replace('/' + lang + '/seller/login'); }} className="min-h-11 rounded-xl bg-red-50 px-4 text-sm font-bold text-red-800 transition-colors hover:bg-red-100">
+                    <button type="button" onClick={() => { logout(); router.replace('/' + lang); }} className="min-h-11 rounded-xl bg-red-50 px-4 text-sm font-bold text-red-800 transition-colors hover:bg-red-100">
                         {ar ? 'تسجيل الخروج' : 'Sign out'}
                     </button>
                 </div>

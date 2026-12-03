@@ -2,7 +2,7 @@
 import AccountGate from '@/components/auth/AccountGate';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { ManagedShop } from './ShopSettings';
-import api, { getCategories, getProductListings } from '@/lib/api';
+import api, { getCategories, getProductListings, searchProducts } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
 import type { Category, Product } from '@/types';
 import Link from 'next/link';
@@ -79,7 +79,7 @@ function ProductForm({ lang, initialShop }: {
  </label>
  {!shops.length && <Link className="underline" href={'/' + lang + '/seller/dashboard?tab=settings'}>{ar ? 'إدارة متاجري' : 'Manage my shops'}</Link>}
  {created ? <section className="space-y-4 rounded-xl border bg-white p-5">
-  <p role="status">{created.nameAr || created.name} · {published ? (ar ? 'تم نشر العرض' : 'Listing published') : (ar ? 'تم إنشاء منتج الكتالوج' : 'Catalog product created')}</p>
+  <p role="status">{created.nameAr || created.name} · {published ? (ar ? 'تم نشر العرض' : 'Listing published') : (ar ? 'المنتج جاهز لإضافة السعر' : 'Product ready for pricing')}</p>
   {published ? <Link className="underline" href={'/'+lang+'/products/'+created._id}>{ar ? 'عرض المنتج في المتجر' : 'View public product'}</Link>
   : shop && <form className="space-y-3" onSubmit={async e => {
     e.preventDefault();
@@ -99,6 +99,19 @@ function ProductForm({ lang, initialShop }: {
   <Link className="block underline" href={'/'+lang+'/seller/dashboard'}>{ar ? 'إدارة عروض المتجر' : 'Manage store listings'}</Link>
  </section> : <form className="bg-white border rounded-2xl p-6 space-y-5" onSubmit={async (e) => { e.preventDefault(); if (busy)
             return; setBusy(true); setError(''); try {
+            const normalize = (value?: string) => (value || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            const results = await searchProducts(form.nameAr.trim(), form.category, 'relevance');
+            const existing = results.products.find(p => normalize(p.nameAr) === normalize(form.nameAr)
+                && normalize(p.name) === normalize(form.name) && normalize(p.unit) === normalize(form.unit));
+            if (existing) {
+                if (!window.confirm(ar ? 'وجدنا منتجًا مطابقًا في الكتالوج. هل تريد إضافة سعر متجرك إليه؟' : 'A matching catalog product exists. Add your shop price to it?')) return;
+                const result = await getProductListings(existing._id);
+                setPublished(result.listings.some(listing => listing.shop?._id === shop));
+                setCreated(result.product);
+                updateLocation(shop, existing._id);
+                try { sessionStorage.setItem(draftKey, existing._id); } catch { /* Storage is optional. */ }
+                return;
+            }
             const { data } = await api.post<{
                 product: Product;
             }>('/products', form);
@@ -115,7 +128,6 @@ function ProductForm({ lang, initialShop }: {
  {error && <p role="alert">{error}</p>}
  {(['name', 'nameAr', 'unit', 'description'] as const).map(key => <label className="block" key={key}>{({ name: ar ? 'الاسم بالإنجليزية' : 'English name', nameAr: ar ? 'الاسم بالعربية' : 'Arabic name', unit: ar ? 'الوحدة' : 'Unit', description: ar ? 'الوصف' : 'Description' })[key]}<input required={key === 'name' || key === 'nameAr'} type="text" maxLength={key === 'description' ? 3000 : 500} className="block border rounded-xl p-3 w-full" value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })}/></label>)}
  <label className="block">{ar ? 'التصنيف' : 'Category'}<select required className="block border rounded-xl p-3 w-full" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })}><option value="">{ar ? 'اختر التصنيف' : 'Choose category'}</option>{categories.map(c => <option key={c._id} value={c._id}>{ar ? c.nameAr : c.name}</option>)}</select></label>
- <p className="text-sm text-muted">{ar ? 'تُعرض الصورة الافتراضية حتى يضيف فريق بسطة صورة المنتج.' : 'The default photo is shown until the Bastah team adds a product image.'}</p>
  <button disabled={busy || !shop || !categories.length} className="bg-[#1a365d] text-white rounded-xl p-3">{busy ? (ar ? 'جاري الحفظ…' : 'Saving…') : (ar ? 'إنشاء المنتج' : 'Create product')}</button>
  </form>}</div>;
 }

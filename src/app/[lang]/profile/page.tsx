@@ -46,7 +46,7 @@ function ProfileContent({lang}:{lang:string}) {
   const joined=user?.createdAt ? new Date(user.createdAt) : null;
   const handleLogout = () => {
     logout();
-    router.push(`/${lang}`);
+    router.replace(`/${lang}`);
   };
 
   return (

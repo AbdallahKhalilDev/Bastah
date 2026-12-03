@@ -2,7 +2,8 @@ import ShopCard from '@/components/shops/ShopCard';
 import { getDictionary } from '@/i18n/dictionaries';
 import api, { getShops } from '@/lib/api';
 import Link from 'next/link';
-import { ChevronDown, MapPin, Store } from 'lucide-react';
+import DeliveryAreaFilter from '@/components/shops/DeliveryAreaFilter';
+import { Store } from 'lucide-react';
 
 export default async function ShopsPage({
   params, searchParams,
@@ -43,27 +44,7 @@ export default async function ShopsPage({
           </p>
         </div>
 
-        {areaData && (
-          <form className="mb-6 w-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:w-fit sm:px-5">
-            {owner && <input type="hidden" name="owner" value={owner}/>}
-            <label htmlFor="shop-delivery-area" className="mb-2 block text-sm font-bold text-primary">
-              {isAr ? 'منطقة التوصيل' : 'Delivery area'}
-            </label>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative min-w-0 flex-[1_1_11rem] sm:w-64">
-                <MapPin size={17} aria-hidden className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-slate-500"/>
-                <select id="shop-delivery-area" name="deliversTo" defaultValue={deliversTo || ''} className="h-11 w-full appearance-none rounded-xl border border-slate-300 bg-slate-50 ps-10 pe-9 text-sm font-medium text-primary hover:border-slate-400">
-                  <option value="">{isAr ? 'جميع المناطق' : 'All areas'}</option>
-                  {areaData.data.areas.map(area => <option key={area._id} value={area._id}>{isAr ? area.nameAr : area.name}</option>)}
-                </select>
-                <ChevronDown size={16} aria-hidden className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-slate-500"/>
-              </div>
-              <button type="submit" className="h-11 rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-dark">
-                {isAr ? 'تطبيق' : 'Apply'}
-              </button>
-            </div>
-          </form>
-        )}
+        {areaData && <DeliveryAreaFilter areas={areaData.data.areas} selected={deliversTo || ''} lang={lang} owner={owner}/>}
         {shops === null ? (
           <div role="alert" className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <h2 className="text-lg font-bold text-[#1a365d]">{isAr ? 'تعذّر تحميل دليل المتاجر' : 'Unable to load the shop directory'}</h2>

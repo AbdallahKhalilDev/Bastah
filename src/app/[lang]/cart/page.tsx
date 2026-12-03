@@ -3,7 +3,7 @@ import { useMounted } from '@/hooks/useMounted';
 
 import { hasCartListing, useCartStore } from '@/store/useCartStore';
 import { AnimatePresence,motion } from 'framer-motion';
-import { ArrowLeft,ArrowRight,Minus,Plus,ShoppingBag,Trash2 } from 'lucide-react';
+import { ArrowLeft,ArrowRight,Minus,Plus,ShoppingBag,Trash2,Truck } from 'lucide-react';
 import ProductImage from '@/components/products/ProductImage';
 import Link from 'next/link';
 import { use } from 'react';
@@ -160,11 +160,12 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                     <span>{isAr ? 'قيمة المنتجات قبل التوصيل' : 'Items before delivery'}</span>
                     <span className="font-bold text-gray-800">{subtotal} ₪</span>
                   </div>
-                  <div className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
-                    {isAr
-                      ? '📦 رسوم التوصيل تُحسب لكل متجر عند إتمام الطلب حسب المنطقة.'
-                      : '📦 Delivery fee is calculated per shop at checkout based on your area.'}
-                  </div>
+                  <p className="flex items-start gap-2.5 rounded-lg bg-blue-50 px-3 py-2.5 text-start text-sm leading-6 text-slate-700">
+                    <Truck size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-primary" />
+                    <span>{isAr
+                      ? 'اختر منطقتك عند إتمام الطلب لتظهر رسوم التوصيل لكل متجر.'
+                      : 'Choose your area at checkout to see the delivery fee for each shop.'}</span>
+                  </p>
                 </div>
                 
                 <Link href={`/${lang}/checkout`} className="w-full bg-[#1a365d] text-white px-6 py-4 rounded-xl font-bold text-lg hover:bg-[#2b4c7e] transition-all shadow-lg hover:shadow-xl hover:-translate-y-1 flex items-center justify-center gap-2 group">

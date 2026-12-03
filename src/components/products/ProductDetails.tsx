@@ -36,7 +36,11 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
   const [retry,setRetry]=useState(0);
   
   const { addItem, isLoading: addingToCart } = useCartStore();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, token, isLoading: checkingAccount } = useAuthStore();
+  useEffect(() => {
+    if (mounted && !checkingAccount && !token && !isAuthenticated)
+      router.replace(shoppingLogin(lang, productId, selectedListingId));
+  }, [mounted, checkingAccount, token, isAuthenticated, router, lang, productId, selectedListingId]);
   const [addingId, setAddingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -92,7 +96,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
     }
   };
 
-  if (loading) {
+  if (loading || !mounted || (!token && !isAuthenticated)) {
     return (
       <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-28 md:pb-12 animate-pulse">
         <div className="h-4 bg-gray-200 rounded w-1/3 mb-8"></div>
