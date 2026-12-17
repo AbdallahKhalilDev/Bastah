@@ -1,9 +1,11 @@
 'use client';
+import ShopAvatar from '@/components/shops/ShopAvatar';
 import { useMounted } from '@/hooks/useMounted';
 import { getCategories,searchMarketplace, type SearchCounts } from '@/lib/api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useCartStore } from '@/store/useCartStore';
 import { destination, useNotificationStore } from '@/store/useNotificationStore';
+import NotificationIcon from '@/components/notifications/NotificationIcon';
 import { useWishlistStore } from '@/store/useWishlistStore';
 import { Category, Product } from '@/types';
 import ProductImage from '@/components/products/ProductImage';
@@ -22,7 +24,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [liveSuggestions, setLiveSuggestions] = useState<{name:string;type:'product'|'shop'|'category';path:string;product?:Product}[]>([]);
+  const [liveSuggestions, setLiveSuggestions] = useState<{name:string;type:'product'|'shop'|'category';path:string;logoUrl?:string|null;product?:Product}[]>([]);
   const [counts, setCounts] = useState<SearchCounts | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const mounted = useMounted();
@@ -80,7 +82,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         .then((data) => {
           if (!active) return;
           setCounts(data.counts);
-          setLiveSuggestions([...data.categories.filter(c=>c._id).map(c=>({name:lang==='ar'?c.nameAr:c.name,type:'category' as const,path:'/search?category='+c._id})), ...data.products.map(p=>({name:lang==='ar'?p.nameAr:p.name,type:'product' as const,product:p,path:'/products/'+p._id})), ...data.shops.map(s=>({name:s.name,type:'shop' as const,path:'/shops/'+s._id}))]);
+          setLiveSuggestions([...data.categories.filter(c=>c._id).map(c=>({name:lang==='ar'?c.nameAr:c.name,type:'category' as const,path:'/search?category='+c._id})), ...data.products.map(p=>({name:lang==='ar'?p.nameAr:p.name,type:'product' as const,product:p,path:'/products/'+p._id})), ...data.shops.map(s=>({name:s.name,logoUrl:s.logoUrl,type:'shop' as const,path:'/shops/'+s._id}))]);
         })
         .catch(() => {if(active)setLiveSuggestions([]);})
         .finally(() => {if(active)setIsSearching(false);});
@@ -136,21 +138,21 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         />
       )}
 
-      <header className="w-full bg-white shadow-sm sticky top-0 z-50 relative">
+      <header className="w-full bg-white shadow-sm relative lg:sticky top-0 z-50">
         {/* Top Header */}
-        <div className="container mx-auto px-4 md:px-8 py-4 flex items-center justify-between">
+        <div className="container mx-auto px-4 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 lg:gap-5">
           {/* Right side: Logo & Search */}
-        <div className="flex items-center gap-8 flex-1">
+        <div className="flex items-center gap-4 xl:gap-8 flex-1 min-w-0">
           <Link href={`/${lang}`} className="flex items-center gap-2">
             <motion.div whileHover={{ rotate: 10 }} whileTap={{ scale: 0.9 }}>
               <ShoppingBag className="w-6 h-6 text-green-600" />
             </motion.div>
-            <span className="text-3xl font-extrabold text-[#1a365d]">
+            <span className="text-xl sm:text-3xl font-extrabold text-[#1a365d]">
               {lang === 'ar' ? 'بسطة' : 'Bastah'}
             </span>
           </Link>
 
-          <div className="hidden md:block flex-1 max-w-2xl relative z-50" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setIsSearchFocused(false); }}
+          <div className="hidden lg:block flex-1 max-w-2xl relative z-50" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setIsSearchFocused(false); }}
             onKeyDown={e => { if (e.key === 'Escape') { searchInput.current?.focus(); setIsSearchFocused(false); } }}>
             <form onSubmit={handleSearch} className="relative group flex items-center w-full">
               <input
@@ -207,7 +209,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                             }}
                             className={`flex items-center gap-3 bg-gray-50 hover:bg-gray-100 border border-transparent hover:border-gray-200 p-3 px-4 rounded-xl transition-colors w-full ${lang === 'ar' ? 'flex-row text-right' : 'flex-row text-left'}`}
                           >
-                            <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">{suggestion.product ? <ProductImage product={suggestion.product} alt="" sizes="40px"/> : <Tag className="m-2 size-5"/>}</span>
+                            <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-slate-100">{suggestion.product ? <ProductImage product={suggestion.product} alt="" sizes="40px"/> : suggestion.type==='shop'?<ShopAvatar name={suggestion.name} logoUrl={suggestion.logoUrl}/>: <Tag className="m-2 size-5"/>}</span>
                             <span className="font-bold text-[#1a365d]">{suggestion.type === 'category' ? (lang==='ar'?'كل ما في ':'Everything in ') : ''}{suggestion.name}</span>
                             <span className={`text-xs font-bold px-2.5 py-1 rounded-md shadow-sm ${
                               suggestion.type === 'shop' 
@@ -284,12 +286,12 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         </div>
 
         {/* Left side: Auth & Cart */}
-        <div className="flex items-center gap-4 md:gap-6">
+        <div className="flex items-center gap-2 sm:gap-4 xl:gap-6">
           <button 
             onClick={toggleLanguage}
-            className="flex items-center gap-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-[#1a365d] px-3 py-1.5 rounded-full font-bold text-xs transition"
+            className="flex items-center gap-1.5 bg-gray-50 hover:bg-gray-100 border border-gray-200 text-[#1a365d] px-2 sm:px-3 py-1.5 rounded-full font-bold text-xs transition"
           >
-            <Globe className="w-3.5 h-3.5" />
+            <Globe className="hidden min-[380px]:block w-3.5 h-3.5" />
             {lang === 'ar' ? 'English' : 'عربي'}
           </button>
           
@@ -299,7 +301,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                 <div className="w-8 h-8 bg-blue-100 text-[#1a365d] rounded-full flex items-center justify-center font-bold shadow-sm">
                   {user?.name?.charAt(0).toUpperCase()}
                 </div>
-                <span className="font-bold text-gray-700">{user?.name?.split(' ')[0]}</span>
+                <span className="max-w-24 truncate font-bold text-gray-700">{user?.name?.split(' ')[0]}</span>
               </Link>
             ) : (
               <>
@@ -344,8 +346,8 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.96 }}
                   transition={{ duration: 0.2 }}
-                  className={`absolute top-full mt-3 w-[calc(100vw-2rem)] max-w-[360px] sm:max-w-none sm:w-96 bg-white rounded-3xl shadow-[0_20px_50px_rgba(26,54,93,0.16)] border border-gray-100 p-4 z-50 ${
-                    lang === 'ar' ? 'left-0 sm:-left-2 right-auto' : 'right-0 sm:-right-2 left-auto'
+                  className={`fixed inset-x-4 top-16 mx-auto max-w-96 max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain sm:absolute sm:inset-x-auto sm:top-full sm:mt-3 sm:w-96 sm:max-h-[calc(100dvh-7rem)] bg-white rounded-3xl shadow-[0_20px_50px_rgba(26,54,93,0.16)] border border-gray-100 p-4 z-50 ${
+                    lang === 'ar' ? 'sm:-left-2' : 'sm:-right-2'
                   }`}
                 >
                   <div className="flex items-center justify-between pb-3 mb-2 border-b border-gray-100">
@@ -395,9 +397,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
                           }`}
                         >
                           <div className="flex items-start gap-2.5">
-                            <span className="text-base mt-0.5">
-                              {item.type === 'order' ? '📦' : item.type === 'offer' ? '✨' : '🔔'}
-                            </span>
+                            <NotificationIcon item={item}/>
                             <div className="flex-1 min-w-0">
                               <p className={`text-xs font-bold truncate ${!item.readAt ? 'text-[#1a365d]' : 'text-gray-800'}`}>
                                 {lang === "ar" ? item.titleAr || item.title : item.title}
@@ -454,12 +454,12 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         </div>
       </div>
 
-      <div className="md:hidden border-t p-3 space-y-3">
+      <div className="lg:hidden border-t px-4 py-2 space-y-2">
         <form onSubmit={handleSearch} className="flex gap-2">
           <input aria-label={lang === 'ar' ? 'بحث المنتجات' : 'Search products'} value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setLiveSuggestions([]);}} className="min-w-0 flex-1 rounded-xl bg-slate-100 p-3" placeholder={dict.common.searchPlaceholder}/>
           <button type="submit" className="rounded-xl bg-[#1a365d] text-white px-4">{lang==='ar'?'بحث' : 'Search'}</button>
         </form>
-        <nav aria-label={lang==='ar'?'التنقل الرئيسي' : 'Main navigation'} className="flex flex-wrap gap-4 text-sm font-bold">
+        <nav aria-label={lang==='ar'?'التنقل الرئيسي' : 'Main navigation'} className="flex gap-4 whitespace-nowrap overflow-x-auto py-1 text-sm font-bold">
           <Link href={`/${lang}/products`}>{lang==='ar'?'المنتجات' : 'Products'}</Link>
           <Link href={`/${lang}/shops`}>{lang==='ar'?'المتاجر' : 'Shops'}</Link>
           <Link href={`/${lang}/${isAuthenticated ? user?.role === 'seller' ? 'seller/profile' : user?.role === 'customer' ? 'profile' : 'admin/dashboard' : 'auth'}`}>{lang==='ar'?'حسابي' : 'Account'}</Link>
@@ -469,8 +469,8 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         </nav>
       </div>
       {/* Bottom Nav (Categories) */}
-      <div className="bg-[#f8fafc] border-t border-gray-100 hidden md:block">
-        <div className="container mx-auto px-4 md:px-8 py-3 flex items-center justify-between text-sm font-semibold">
+      <div className="bg-[#f8fafc] border-t border-gray-100 hidden lg:block">
+        <div className="container mx-auto px-4 md:px-8 py-3 flex flex-wrap gap-3 items-center justify-between text-sm font-semibold">
           <nav className="flex items-center gap-6 text-gray-600">
             <Link href={`/${lang}`} className={getLinkClass(`/${lang}`)}>{dict.nav.home}</Link>
             <Link href={`/${lang}/products`} className={getLinkClass(`/${lang}/products`)}>{lang === 'ar' ? 'المنتجات' : 'Products'}</Link>

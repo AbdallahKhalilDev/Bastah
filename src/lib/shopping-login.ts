@@ -9,7 +9,7 @@ export function afterCustomerLogin(lang: string, search: string) {
     const product = params.get('product') || '';
     const listing = params.get('listing') || '';
     const back = params.get('next') || '';
-    if (/^\/(?:cart|checkout|orders|notifications|wishlist|profile(?:\/edit)?)(?:\?[^#]*)?$/.test(back)) return '/' + lang + back;
+    if (/^\/(?:ai|cart|checkout|orders|notifications|wishlist|profile(?:\/edit)?)(?:\?[^#]*)?$/.test(back)) return '/' + lang + back;
     if (!objectId.test(product)) return '/' + lang;
     if (!objectId.test(listing)) return '/' + lang + '/products/' + product;
     return '/' + lang + '/products/' + product + '?listing=' + listing + '#listing-' + listing;

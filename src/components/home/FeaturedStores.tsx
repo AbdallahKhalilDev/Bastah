@@ -1,4 +1,5 @@
 'use client';
+import {productImageSrc} from '@/lib/product-images';
 import { getTopShops } from '@/lib/api';
 import { Shop } from '@/types';
 import type { Dictionary } from '@/types/dictionary';
@@ -46,7 +47,7 @@ export default function FeaturedStores({ dict, lang }: { dict: Dictionary, lang:
 
   return (
     <section className="container mx-auto px-4 md:px-8 py-12">
-      <div className="bg-[#eaf1f8] rounded-[2rem] p-8 md:p-12 relative overflow-hidden">
+      <div className="bg-[#eaf1f8] rounded-[2rem] p-4 sm:p-6 xl:p-12 relative overflow-hidden">
         
         <div className={`absolute top-0 ${lang === 'ar' ? 'right-0 -translate-y-1/2 translate-x-1/4' : 'left-0 -translate-y-1/2 -translate-x-1/4'} w-64 h-64 bg-white/40 blur-3xl rounded-full`}></div>
 
@@ -65,13 +66,13 @@ export default function FeaturedStores({ dict, lang }: { dict: Dictionary, lang:
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:gap-6 relative z-10"
         >
           {stores.map((store) => (
             <Link href={`/${lang}/shops/${store._id}`} key={store._id}>
-              <motion.div variants={itemVariants} className="bg-white rounded-3xl p-6 flex flex-col shadow-sm hover:shadow-md transition-shadow h-full cursor-pointer">
+              <motion.div variants={itemVariants} className="bg-white rounded-3xl p-4 xl:p-6 flex flex-col shadow-sm hover:shadow-md transition-shadow h-full cursor-pointer">
                 <div className="flex items-start justify-between mb-4">
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0 break-words">
                     <h3 className="font-extrabold text-lg text-[#1a365d] mb-1">{store.name}</h3>
                     {store.isVerified && (
                       <div className="flex items-center gap-1 text-xs font-bold text-[#846b2b]">
@@ -82,14 +83,14 @@ export default function FeaturedStores({ dict, lang }: { dict: Dictionary, lang:
                   </div>
                   <div className={`w-14 h-14 rounded-2xl overflow-hidden border border-gray-100 flex-shrink-0 bg-gray-50 flex items-center justify-center text-gray-400 relative ${lang === 'ar' ? 'mr-4' : 'ml-4'}`}>
                     {store.logoUrl ? (
-                      <Image src={store.logoUrl} alt={store.name} fill className="object-cover" sizes="56px" />
+                      <Image unoptimized src={productImageSrc({imageUrl:store.logoUrl})} alt={store.name} fill className="object-cover" sizes="56px" />
                     ) : (
                       <StoreIcon className="w-6 h-6" />
                     )}
                   </div>
                 </div>
                 
-                <p className="text-gray-500 text-sm leading-relaxed mb-8 flex-1">
+                <p className="text-gray-500 text-sm leading-relaxed mb-8 flex-1 min-w-0 break-words">
                   {store.description || (lang === 'ar' ? 'متجر مميز يقدم منتجات رائعة.' : 'A featured store offering great products.')}
                 </p>
                 

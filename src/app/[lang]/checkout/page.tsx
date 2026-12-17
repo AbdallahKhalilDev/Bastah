@@ -242,15 +242,15 @@ function CheckoutContent({lang}:{lang:string}) {
           </h1>
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-5 xl:gap-8">
           {/* Main Checkout Form */}
           <div className="flex-1 space-y-6">
             <form id="checkout-form" onSubmit={handleConfirmOrder} className="bg-white rounded-3xl shadow-sm border border-[#1a365d] ring-1 ring-[#1a365d] overflow-hidden">
-              <div className="p-6 md:p-8 border-b border-gray-100">
+              <div className="p-4 sm:p-6 md:p-8 border-b border-gray-100">
                 <h2 className="text-xl font-bold text-[#1a365d] mb-6">
                   {isAr ? 'طريقة الاستلام' : 'Fulfillment Method'}
                 </h2>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-4">
                   <label className={`cursor-pointer flex flex-col items-center justify-center gap-2 p-4 rounded-2xl border-2 transition-all ${deliveryMethod === 'delivery' ? 'border-[#1a365d] bg-[#f8fbff]' : 'border-gray-100 hover:border-gray-300'}`}>
                     <input 
                       type="radio" 
@@ -284,7 +284,7 @@ function CheckoutContent({lang}:{lang:string}) {
                 </div>
               </div>
 
-              <div className="p-6 md:p-8 space-y-6">
+              <div className="p-4 sm:p-6 md:p-8 space-y-6">
                 <h2 className="text-xl font-bold text-[#1a365d] mb-6">
                   {isAr ? 'تفاصيل الاتصال' : 'Contact Details'}
                 </h2>
@@ -356,7 +356,7 @@ function CheckoutContent({lang}:{lang:string}) {
           </div>
 
           {/* Separate Orders Summaries (One per shop) */}
-          <div className="lg:w-[420px] space-y-6">
+          <div className="lg:w-[340px] xl:w-[420px] space-y-6">
             <h3 className="text-xl font-bold text-gray-800 px-2">
               {isAr ? 'تفاصيل الطلبات' : 'Order Details'}
             </h3>

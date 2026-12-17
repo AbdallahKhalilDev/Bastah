@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '@/components/ActionDialog';
 
 import api from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -67,9 +68,9 @@ function Reviews({shop, name, lang, manage, lockReason}: Props) {
             if (axios.isAxiosError(failure) && [404,409].includes(failure.response?.status ?? 0)) refresh(v=>v+1);
         } finally {setBusy(false);}
     }
-    function remove(id: string, reply = false) {
+    async function remove(id: string, reply = false) {
         const question = reply ? (ar ? 'حذف ردّ المتجر؟' : 'Delete shop reply?') : (ar ? 'حذف التقييم؟' : 'Delete review?');
-        if (window.confirm(question)) void change(()=>api.delete('/reviews/'+id+(reply?'/reply':'')));
+        if (await confirmAction(ar, question, {remove:true})) void change(()=>api.delete('/reviews/'+id+(reply?'/reply':'')));
     }
     function saveReview(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();

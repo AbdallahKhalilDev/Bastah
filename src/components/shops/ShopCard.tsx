@@ -1,4 +1,5 @@
 'use client';
+import {productImageSrc} from '@/lib/product-images';
 import { Shop } from '@/types';
 import type { Dictionary } from '@/types/dictionary';
 import { motion } from 'framer-motion';
@@ -21,7 +22,7 @@ export default function ShopCard({ shop, dict, lang }: { shop: Shop; dict: Dicti
       {/* Cover Image & Rating */}
       <div className="relative h-48 overflow-hidden bg-gray-100">
         {shop.logoUrl ? <Image 
-          src={shop.logoUrl} 
+          unoptimized src={productImageSrc({imageUrl:shop.logoUrl})}
           alt={shop.name} 
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"

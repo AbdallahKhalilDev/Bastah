@@ -10,7 +10,7 @@ interface Credentials {
 }
 type Registration = Credentials & { name: string; phone: string };
 type SellerRegistration = Registration & {
-    shop: { name: string; phone?: string; area?: string; address?: string; description?: string; category?: string };
+    shop: { deliveryZones?: {area:string;fee:number}[]; name: string; phone?: string; area?: string; address?: string; description?: string; category?: string };
 };
 interface AuthState {
     retryUntil: number;

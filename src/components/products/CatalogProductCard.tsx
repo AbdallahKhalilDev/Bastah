@@ -29,13 +29,13 @@ export default function CatalogProductCard({ product, lang, isNew = false }: { p
           <Heart className={`size-[18px] ${mounted && saved ? 'fill-current' : ''}`} strokeWidth={1.5} aria-hidden="true"/>
         </button>
       </div>
-      <div className="flex flex-1 flex-col p-3.5 sm:p-5">
+      <div className="flex flex-1 flex-col p-2.5 min-[400px]:p-3.5 sm:p-5">
         <p className="mb-1.5 min-h-4 truncate text-[11px] sm:text-xs font-medium text-[#718198]">{category || (ar ? 'من متاجر بسطة' : 'From Bastah shops')}</p>
         <h2 className="text-base sm:text-lg font-bold leading-7 text-[#173353]"><Link href={href} className="line-clamp-2 transition-colors duration-300 hover:text-[#8a713a]">{name}</Link></h2>
         <div className="mt-auto pt-4">
-          <Link href={href} className="group/offer flex min-h-12 items-center justify-between gap-2 rounded-full bg-[#1a365d] ps-3 sm:ps-4 pe-1.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-[0_5px_14px_-7px_rgba(26,54,93,0.45)] transition-[background-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#254b77] active:scale-[0.98]">
+          <Link href={href} className="group/offer flex min-h-12 items-center justify-between gap-1 sm:gap-2 rounded-full bg-[#1a365d] ps-2 sm:ps-4 pe-1.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-[0_5px_14px_-7px_rgba(26,54,93,0.45)] transition-[background-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#254b77] active:scale-[0.98]">
             <span>{ar ? 'قارن الأسعار' : 'Compare prices'}</span>
-            <span className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-[#b59a60] text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/offer:-translate-y-0.5"><Arrow className="size-[18px]" strokeWidth={1.6} aria-hidden="true"/></span>
+            <span className="grid size-6 min-[400px]:size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-[#b59a60] text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/offer:-translate-y-0.5"><Arrow className="size-[18px]" strokeWidth={1.6} aria-hidden="true"/></span>
           </Link>
         </div>
       </div>

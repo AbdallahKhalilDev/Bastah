@@ -1,4 +1,5 @@
 'use client';
+import { ask, confirmAction } from '@/components/ActionDialog';
 import { use, useEffect, useState } from 'react';
 import AccountForm from '@/components/admin/AccountForm';
 import AdminCenter from '@/components/admin/AdminCenter';
@@ -46,9 +47,9 @@ function Accounts({lang}:{lang:string}) {
 
     async function changeStatus(account: Account) {
         const suspend = account.status === 'active';
-        const reason = suspend ? window.prompt(ar ? 'سبب تعليق الحساب' : 'Reason for suspension')?.trim() : undefined;
+        const reason = suspend ? (await ask(ar, ar ? 'سبب تعليق الحساب' : 'Reason for suspension', {input: 'required', danger: true}))?.trim() : undefined;
         if (suspend && !reason) return;
-        if (!suspend && !window.confirm(ar ? 'إعادة تفعيل الحساب؟' : 'Reactivate account?')) return;
+        if (!suspend && !await confirmAction(ar, ar ? 'إعادة تفعيل الحساب؟' : 'Reactivate account?')) return;
         setBusy(true);
         try {
             await api.patch('/admin/users/' + account.id + '/status', { status: suspend ? 'suspended' : 'active', reason });

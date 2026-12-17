@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { orderStatus } from '@/lib/orders';
 import type { Order } from '@/types';
 
-export default function OrderSummary({ order, lang }: { order: Order; lang: string }) {
+export default function OrderSummary({ order, lang, confirmation = false }: { order: Order; lang: string; confirmation?: boolean }) {
     const ar = lang === 'ar';
     const money = new Intl.NumberFormat(ar ? 'ar-PS' : 'en', {
         style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2,
@@ -28,5 +28,15 @@ export default function OrderSummary({ order, lang }: { order: Order; lang: stri
                 {ar ? 'تتبّع الطلب' : 'Track order'}<span className="sr-only"> {order._id.slice(-8)}</span>
             </Link>
         </div>
+        {confirmation && <ul className="w-full space-y-2 border-t border-slate-100 pt-3 text-sm">
+            {order.items.map((item, index) => <li key={index} className="flex justify-between gap-3">
+                <bdi className="break-words">{ar ? item.productNameAr || item.productName : item.productName || item.productNameAr}</bdi>
+                <bdi className="shrink-0">{item.quantity} × {money.format(item.priceAtOrder)}</bdi>
+            </li>)}
+            <li className="flex justify-between gap-3 text-slate-600">
+                {order.deliveryMethod === 'pickup' ? (ar ? 'استلام من المتجر' : 'Store pickup') : (ar ? 'رسوم التوصيل' : 'Delivery fee')}
+                <bdi>{money.format(order.deliveryFee)}</bdi>
+            </li>
+        </ul>}
     </article>;
 }

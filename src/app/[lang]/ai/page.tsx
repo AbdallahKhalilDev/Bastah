@@ -10,6 +10,7 @@ interface Message {
   id: string;
   type: 'user' | 'ai';
   text: string;
+  destination?: 'products' | 'orders' | 'auth';
 }
 
 export default function AIPage({ params }: { params: Promise<{ lang: string }> }) {
@@ -53,7 +54,7 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
   const handleSend = async (text: string) => {
     if (!text.trim() || isTyping) return;
     const token=useAuthStore.getState().token;
-    if(!token){setMessages(prev=>[...prev,{id:crypto.randomUUID(),type:'ai',text:isAr?'سجل الدخول لاستخدام المساعد':'Please log in to use the assistant'}]);return;}
+    if(!token){setMessages(prev=>[...prev,{id:crypto.randomUUID(),type:'ai',destination:'auth',text:isAr?'سجل الدخول لاستخدام المساعد':'Please log in to use the assistant'}]);return;}
 
     const newUserMsg: Message = { id: crypto.randomUUID(), type: 'user', text };
     setMessages(prev => [...prev, newUserMsg]);
@@ -68,12 +69,16 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
         signal: AbortSignal.timeout(35000),
       });
 
-      if (!response.ok) throw new Error('API error');
+      if (!response.ok) {
+        const text=response.status===429?(isAr?'وصلت إلى حد الرسائل. حاول بعد قليل.':'Message limit reached. Try again shortly.'):response.status===401?(isAr?'سجّل الدخول مجددًا.':'Please sign in again.'):(isAr?'المساعد غير متاح مؤقتًا. حاول لاحقًا.':'The assistant is temporarily unavailable. Try again later.');
+        setMessages(prev=>[...prev,{id:crypto.randomUUID(),type:'ai',text,destination:response.status===401?'auth':undefined}]);return;
+      }
 
       const data = await response.json();
       setMessages(prev => [...prev, {
         id: crypto.randomUUID(),
         type: 'ai',
+        destination: ['products','orders'].includes(data.destination)?data.destination:undefined,
         text: data.text || (isAr ? 'عذراً، لم أفهم طلبك. حاول مرة أخرى.' : 'Sorry, I did not understand. Please try again.'),
       }]);
     } catch {
@@ -144,6 +149,7 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
                         : 'bg-white text-gray-800 border border-gray-100 rounded-tr-none rtl:rounded-tr-2xl rtl:rounded-tl-none'
                     }`}>
                       {msg.text}
+                      {msg.destination && <Link className="mt-2 block font-bold underline" href={'/'+lang+'/'+(msg.destination==='auth'?'auth?mode=login&next=%2Fai':msg.destination)}>{msg.destination==='orders'?(isAr?'طلباتي':'My orders'):msg.destination==='products'?(isAr?'تصفح المنتجات':'Browse products'):(isAr?'تسجيل الدخول':'Sign in')}</Link>}
                     </div>
                   </div>
                 </motion.div>

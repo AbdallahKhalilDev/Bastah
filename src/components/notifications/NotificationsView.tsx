@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '@/components/ActionDialog';
 import AccountGate from '@/components/auth/AccountGate';
 import api from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -47,8 +48,8 @@ function Inbox({ lang, seller }: { lang: string; seller: boolean }) {
       <h1 className="flex items-center gap-3 text-3xl font-bold"><Bell/>{ar ? 'مركز الإشعارات' : 'Notifications'}</h1>
       <div className="flex gap-4 text-sm">
         <button disabled={!unreadCount} className="flex items-center gap-1 disabled:opacity-40" onClick={() => run(markAllAsRead())}><CheckCheck size={16}/>{ar ? 'قراءة الكل' : 'Mark all read'}</button>
-        <button className="text-red-700" onClick={() => {
-          if (window.confirm(ar ? 'حذف جميع الإشعارات من كل التبويبات؟ لا يمكن التراجع عن الحذف.' : 'Delete all notifications across all tabs? This cannot be undone.')) run(clearAll());
+        <button className="text-red-700" onClick={async () => {
+          if (await confirmAction(ar, ar ? 'حذف جميع الإشعارات؟' : 'Delete all notifications?', {remove: true, action: ar ? 'حذف الكل' : 'Delete all', detail: ar ? 'سيتم حذف الإشعارات من كل التبويبات. لا يمكنك التراجع عن هذا الإجراء.' : 'Notifications will be removed from every tab. This cannot be undone.'})) run(clearAll());
         }}>{ar ? 'حذف الكل' : 'Clear all'}</button>
       </div>
     </div>

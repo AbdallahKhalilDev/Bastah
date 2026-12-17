@@ -1,4 +1,5 @@
 'use client';
+import ShopAvatar from '@/components/shops/ShopAvatar';
 import { shoppingLogin } from '@/lib/shopping-login';
 import { useMounted } from '@/hooks/useMounted';
 import api from '@/lib/api';
@@ -36,11 +37,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
   const [retry,setRetry]=useState(0);
   
   const { addItem, isLoading: addingToCart } = useCartStore();
-  const { isAuthenticated, token, isLoading: checkingAccount } = useAuthStore();
-  useEffect(() => {
-    if (mounted && !checkingAccount && !token && !isAuthenticated)
-      router.replace(shoppingLogin(lang, productId, selectedListingId));
-  }, [mounted, checkingAccount, token, isAuthenticated, router, lang, productId, selectedListingId]);
+  const { isAuthenticated, isLoading: checkingAccount } = useAuthStore();
   const [addingId, setAddingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,7 +93,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
     }
   };
 
-  if (loading || !mounted || (!token && !isAuthenticated)) {
+  if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-28 md:pb-12 animate-pulse">
         <div className="h-4 bg-gray-200 rounded w-1/3 mb-8"></div>
@@ -203,7 +200,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
             <motion.button 
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              disabled={!bestListing || (addingToCart && addingId === bestListing?._id)}
+              disabled={!mounted || checkingAccount || !bestListing || (addingToCart && addingId === bestListing?._id)}
               onClick={() => bestListing && handleAddToCart(bestListing._id)}
               className="flex-1 min-h-11 bg-[#1a365d] text-white py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#254b77] transition disabled:opacity-50"
             >
@@ -264,7 +261,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                 <div id={'listing-' + listing._id} key={listing._id} className="scroll-mt-24 target:bg-blue-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#f7f9fc] transition">
                   <div className="flex items-center gap-4">
                     <div className="size-10 shrink-0 rounded-lg bg-[#f0f3f7] flex items-center justify-center font-bold text-gray-400">
-                      <Store className="w-6 h-6" />
+                      {listing.shop && <ShopAvatar {...listing.shop}/>}
                     </div>
                     <div>
                       <Link href={`/${lang}/shops/${listing.shop?._id}`} className="font-bold text-sm text-[#1a365d] hover:underline">
@@ -287,7 +284,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                     <motion.button 
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      disabled={!listing.inStock || (addingToCart && addingId === listing._id)}
+                      disabled={!mounted || checkingAccount || !listing.inStock || (addingToCart && addingId === listing._id)}
                       onClick={() => handleAddToCart(listing._id)}
                       className="min-h-10 px-4 py-2 text-sm bg-white border border-[#1a365d] text-[#1a365d] font-bold rounded-lg hover:bg-[#1a365d] hover:text-white transition disabled:opacity-50 flex items-center gap-2"
                     >

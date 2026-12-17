@@ -1,4 +1,6 @@
 'use client';
+import { ask, confirmAction } from '@/components/ActionDialog';
+import PeriodReport from './PeriodReport';
 import AccountGate from '@/components/auth/AccountGate';
 import api from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -28,6 +30,7 @@ export default function OrdersView(props: OrderViewProps) {
 function OrderList({ lang, ids, shop, seller = false, confirmation = false }: OrderViewProps) {
     const ar = lang === 'ar', token = useAuthStore(s => s.token);
     const isAdmin = useAuthStore(s => s.user?.role === 'admin');
+    const [reportOpen,setReportOpen]=useState(false);
     const [page, setPage] = useState(1), [version, setVersion] = useState(0), [busy, setBusy] = useState('');
     const [state, setState] = useState<{
         orders: Order[];
@@ -115,9 +118,9 @@ function OrderList({ lang, ids, shop, seller = false, confirmation = false }: Or
     const refresh = () => { setState(s => ({ ...s, loading: true, error: '' })); setVersion(v => v + 1); };
     const change = async (id: string, status: string) => {
         if (changing.current || !state.orders.find(order => order._id === id)?.nextActions?.includes(status)) return;
-        const reason = status === 'cancelled' ? window.prompt(ar ? 'سبب إلغاء الطلب (اختياري)' : 'Reason for cancellation (optional)') : '';
+        const reason = status === 'cancelled' ? (await ask(ar, ar ? 'سبب إلغاء الطلب (اختياري)' : 'Reason for cancellation (optional)', {input: 'optional', danger: true, action: ar ? 'إلغاء الطلب' : 'Cancel order'})) : '';
         if (reason === null) return;
-        if (status !== 'cancelled' && !confirm(ar ? 'تأكيد تغيير حالة الطلب؟' : 'Confirm order status change?'))
+        if (status !== 'cancelled' && !await confirmAction(ar, ar ? 'تأكيد تغيير حالة الطلب؟' : 'Confirm order status change?'))
             return;
         changing.current = true;
         revision.current += 1;
@@ -164,11 +167,12 @@ function OrderList({ lang, ids, shop, seller = false, confirmation = false }: Or
             {state.error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-4 text-red-800">{state.error}{!confirmation && state.orders.length > 0 && <span className="block">{ar?'تظهر آخر حالة مؤكدة. اضغط تحديث للتحقق منها.':'Showing the last confirmed status. Refresh to check again.'}</span>}</p>}
             {state.loading ? <p role="status" className="p-5">{ar?'جارٍ تحميل الطلب…':'Loading order…'}</p> :
                 <div className="space-y-4">{state.orders.map(order=>confirmation
-                    ? <OrderSummary key={order._id} order={order} lang={lang}/>
+                    ? <OrderSummary key={order._id} order={order} lang={lang} confirmation/>
                     : <OrderReceipt key={order._id} order={order} lang={lang} seller={seller} busy={!!busy} onChange={change}/>)}</div>}
         </div>;
     }
     return <div className="container mx-auto max-w-5xl px-4 py-10"><h1 className="text-3xl font-bold mb-6">{ar ? 'الطلبات' : 'Orders'}</h1>
+ {!seller && <details className="mb-5" onToggle={e=>setReportOpen(e.currentTarget.open)}><summary className="cursor-pointer font-bold">{ar?'تقرير طلباتي':'My orders report'}</summary>{reportOpen && <PeriodReport lang={lang} role="customer"/>}</details>}
  <button className="mb-5 underline" disabled={!!busy || state.loading} onClick={refresh}>{ar ? 'تحديث' : 'Refresh'}</button>
  {state.error && <p role="alert" className="bg-red-50 p-4 rounded-xl mb-6">{state.error}</p>}
  {state.loading ? <p role="status">{ar ? 'جاري التحميل…' : 'Loading…'}</p> : <>

@@ -1,4 +1,6 @@
 'use client';
+import { confirmAction } from '@/components/ActionDialog';
+import DeliveryZonesInput,{readZones} from '@/components/shops/DeliveryZonesInput';
 import {useEffect,useState,type FormEvent} from 'react';
 import api from '@/lib/api';
 import {errorMessage} from '@/lib/errors';
@@ -20,16 +22,17 @@ export default function AccountForm({id,ar,onSaved,onClose}:{id:string;ar:boolea
   },[creating,id,version]);
   async function submit(e:FormEvent<HTMLFormElement>,action:'account'|'password'|'shop'){
     e.preventDefault();if(busy)return;
-    const data=Object.fromEntries(new FormData(e.currentTarget));
+    const fields=new FormData(e.currentTarget);
+    const zones=readZones(fields),data=Object.fromEntries(fields);
     const path='/admin/users/'+id;
     setError('');setBusy(true);
     try{
       if(action==='password'){
-        if(!window.confirm(ar?'تغيير كلمة المرور وتسجيل خروج هذا الحساب من أجهزته؟':'Reset password and end this user’s sessions?'))return;
+        if(!await confirmAction(ar, ar?'تغيير كلمة المرور وتسجيل خروج هذا الحساب من أجهزته؟':'Reset password and end this user’s sessions?'))return;
         await api.patch(path+'/password',{newPassword:data.password});
-      } else if(action==='shop')await api.post(path+'/shops',{name:data.shopName,phone:data.shopPhone});
+      } else if(action==='shop')await api.post(path+'/shops',{name:data.shopName,phone:data.shopPhone,deliveryZones:zones});
       else if(creating)await api.post('/admin/users',{name:data.name,email:data.email,phone:data.phone,password:data.password,role,
-         ...(role==='seller' && {shop:{name:data.shopName,phone:data.shopPhone}})});
+         ...(role==='seller' && {shop:{name:data.shopName,phone:data.shopPhone,deliveryZones:zones}})});
       else await api.patch(path,{name:data.name,email:data.email,phone:data.phone});
       onSaved();
     }catch(e){setError(errorMessage(e));}finally{setBusy(false);}
@@ -38,7 +41,7 @@ export default function AccountForm({id,ar,onSaved,onClose}:{id:string;ar:boolea
     return <label className="block">{label}<input required type={type} name={name} defaultValue={value} autoComplete={type==='password'?'new-password':'off'} minLength={type==='password'?6:undefined} className="mt-1 block w-full rounded-lg border p-2"/></label>;
   }
   const save=<button disabled={busy} className="rounded bg-[#1a365d] px-4 py-2 text-white">{ar?'حفظ':'Save'}</button>;
-  const shopFields=<>{field('shopName',ar?'اسم المتجر':'Shop name')}{field('shopPhone',ar?'هاتف المتجر':'Shop phone','tel')}</>;
+  const shopFields=<>{field('shopName',ar?'اسم المتجر':'Shop name')}{field('shopPhone',ar?'هاتف المتجر':'Shop phone','tel')}<DeliveryZonesInput ar={ar}/></>;
   return <section className="space-y-4 rounded-xl border bg-white p-4"><button onClick={onClose} className="underline">{ar?'إغلاق':'Close'}</button>
     {error && <p role="alert">{error} {!record && !creating && <button onClick={()=>setVersion(v=>v+1)}>{ar?'إعادة المحاولة':'Retry'}</button>}</p>}
     {(creating || record) && <form onSubmit={e=>void submit(e,'account')} className="grid gap-3 sm:grid-cols-2">

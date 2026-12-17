@@ -6,9 +6,6 @@ import axios from 'axios';
 const api = axios.create({
     baseURL: API_BASE_URL,
     timeout: 20000,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 });
 // Read token from Zustand persist storage (key: 'bastah-auth-storage')
 // Zustand stores { state: { token: "..." }, version: 0 } in localStorage.

@@ -1,4 +1,5 @@
 'use client';
+import toast from 'react-hot-toast';
 import { afterCustomerLogin } from '@/lib/shopping-login';
 import { useAuthStore } from '@/store/useAuthStore';
 import type { Dictionary } from '@/types/dictionary';
@@ -27,7 +28,7 @@ export default function SignupForm({ dict, isAr, lang }: SignupFormProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!terms) {
-      alert(isAr ? 'يجب الموافقة على الشروط والأحكام' : 'You must agree to the terms');
+      toast.error(isAr ? 'يجب الموافقة على الشروط والأحكام' : 'You must agree to the terms');
       return;
     }
     clearError();

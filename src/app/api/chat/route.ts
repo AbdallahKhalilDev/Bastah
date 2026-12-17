@@ -62,6 +62,11 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Please wait before sending more messages' }, { status: 429, headers: { 'Retry-After': String(Math.ceil((entry.expires - now) / 1000)) } });
         entry.count++;
         usage.set(id, entry);
+        const question = payload.message.trim().replace(/[؟?!.,]/g,'').toLowerCase();
+        if (['كيف أقارن عروض المتاجر','كيف أقارن الأسعار','how do i compare shop offers','how do i compare prices'].includes(question))
+            return NextResponse.json({destination:'products',text:lang==='ar'?'ابحث عن السلعة وافتح «قارن الأسعار». ستجد سعر كل متجر في صفحة المنتج. اختر المتجر ثم اضغط «أضف إلى السلة».':'Find a product and open Compare prices. Choose a shop from the listing prices and add its offer to your cart.'});
+        if (['كيف أتتبع طلبي','أين أتابع طلبي','وين طلبي','how do i track my order','where is my order'].includes(question))
+            return NextResponse.json({destination:'orders',text:lang==='ar'?'افتح طلباتي، واختر الطلب ثم اضغط «تتبّع الطلب» لعرض آخر حالة سجّلها المتجر.':'Open My orders, select your order and choose Track order to view its latest status.'});
         const key = process.env.GEMINI_API_KEY, modelName = process.env.GEMINI_MODEL;
         if (!key || !modelName)
             return NextResponse.json({ error: 'Assistant is not configured yet' }, { status: 503 });

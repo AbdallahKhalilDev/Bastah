@@ -3,6 +3,14 @@ import axios from 'axios';
 type Message = readonly [ar: string, en: string];
 const messages: Record<string, Message> = {
     review_not_allowed: ['يمكنك تقييم المتجر بعد اكتمال طلب منه أو إذا ألغاه المتجر.', 'You can review this shop after an order is completed or cancelled by the shop.'],
+    product_exists:['هذا المنتج موجود في الكتالوج.','This product already exists.'],
+    already_listed:['متجرك يبيع المنتج بالفعل. عدّل سعره.','This shop already lists the product. Edit its price.'],
+    image_required:['اختر صورة أولًا.','Choose a photo first.'],
+    invalid_image:['اختر صورة JPG أو PNG أو WebP.','Choose a JPG, PNG or WebP photo.'],
+    image_too_large:['الصورة كبيرة جدًا. الحد 5 ميغابايت و50 ميغابكسل.','Image exceeds 5 MB or 50 megapixels.'],
+    image_changed:['غيّر شخص آخر الصورة للتو.','Someone else just changed this photo.'],
+    too_many_uploads:['محاولات رفع كثيرة. حاول لاحقًا.','Upload limit reached. Try again later.'],
+    invalid_period:['تحقّق من ترتيب التاريخين واختر فترة لا تتجاوز سنة.','Choose an ordered date range of up to one year.'],
     wrong_portal: ['استخدم صفحة الدخول الخاصة بنوع حسابك.', 'Use the sign-in page for your account type.'],
     account_suspended: ['حسابك موقوف. تواصل مع الدعم.', 'Your account is suspended. Contact support.'],
     too_many_attempts: ['محاولات دخول كثيرة. حاول بعد 15 دقيقة.', 'Too many sign-in attempts. Try again in 15 minutes.'],

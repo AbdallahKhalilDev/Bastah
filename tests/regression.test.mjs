@@ -23,7 +23,7 @@ function runtime(overrides = {}) {
    if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name+'.ts'));
    return loadPackage(name);
   };
-  vm.runInNewContext(source,{module:cachedModule,exports:cachedModule.exports,require:localRequire,console,process:{env:{GEMINI_API_KEY:'test',GEMINI_MODEL:'test'}},localStorage:storage,window:overrides.window || {},setTimeout,clearTimeout,fetch:overrides.fetch||fetch,Request,Response,Headers,TextDecoder,Uint8Array,AbortSignal,URL,URLSearchParams,Date}, {filename:file});
+  vm.runInNewContext(source,{module:cachedModule,exports:cachedModule.exports,require:localRequire,console,process:{env:{GEMINI_API_KEY:'test',GEMINI_MODEL:'test'}},localStorage:storage,window:overrides.window || {},setTimeout,clearTimeout,fetch:overrides.fetch||fetch,Request,Response,Headers,TextDecoder,Uint8Array,AbortController,AbortSignal,URL,URLSearchParams,Date}, {filename:file});
   return cachedModule.exports;
  };
  return {load,memory};
@@ -262,4 +262,51 @@ test('review and stock notifications link to the right shop or listing',()=>{
  assert.equal(destination({event:'review_reply',link:{shop}},false),'/shops/'+shop+'?tab=reviews#reviews');
  assert.equal(destination({event:'back_in_stock',link:{product,listing}},false),'/products/'+product+'?listing='+listing);
  assert.equal(destination({event:'review_reply',link:{shop:'invalid'}},false),undefined);
+});
+
+test('creating delivery zones preserves free fees and pickup-only shops',()=>{
+ const {readZones}=runtime({'@/lib/api':{}}).load('src/components/shops/DeliveryZonesInput.tsx');
+ const fields=new FormData();
+ assert.equal(readZones(fields).length,0);
+ for(const [area,fee] of [['free','0'],['paid','8.50']]){fields.append('zoneArea',area);fields.append('zoneFee',fee);}
+ assert.deepEqual(JSON.parse(JSON.stringify(readZones(fields))),[{area:'free',fee:0},{area:'paid',fee:8.5}]);
+});
+test('authenticated shopping shortcuts link to comparison and tracking without AI',async()=>{
+ const {POST}=runtime({fetch:async()=>Response.json({user:{_id:'faq'}})}).load('src/app/api/chat/route.ts');
+ for(const [lang,message,destination] of [['ar','كيف أقارن الأسعار؟','products'],['ar','وين طلبي','orders'],['en','How do I track my order?','orders'],['en','How do I compare prices?','products']]){
+  const res=await POST(new Request('http://localhost/api/chat',{method:'POST',headers:{authorization:'Bearer A'},body:JSON.stringify({lang,message})}));
+  assert.equal((await res.json()).destination,destination);
+ }
+});
+
+test('Arabic reports show a completed order and use the endpoint of the signed-in role',async()=>{
+ const {renderToStaticMarkup}=loadPackage('react-dom/server');
+ const data={period:{from:'2026-12-01',to:'2026-12-13',groupBy:'day'},generatedAt:'2026-12-13',
+ orders:{placed:1,pickup:0,delivery:1,byStatus:{completed:1}},
+ completed:{orders:1,itemsValue:30,deliveryFees:5,total:35,averageOrder:35},
+ cancelled:{byCustomer:0,bySeller:0,byAdmin:0,unknown:0},
+ timeline:[{date:'2026-12-10',placed:1,completed:1,completedTotal:35}],
+ products:[{productName:'Ball',productNameAr:'كرة تدريب',quantity:2,value:30}]};
+ for(const role of ['customer','seller','admin']){
+  const calls=[],effects=[];
+  let response;
+  const Report=runtime({
+   react:{useState:value=>value===undefined?[response,next=>{response=next;}]:[value,()=>{}],useEffect:fn=>effects.push(fn)},
+   '@/store/useAuthStore':{useAuthStore:select=>select({token:'test',user:{role}})},
+   '@/lib/api':{get:async url=>{calls.push(url);return {data};}}
+  }).load('src/components/orders/PeriodReport.tsx').default;
+  const props={lang:'ar',role};
+  assert.equal(Report({...props,role:role==='admin'?'customer':'admin'}),null);
+  for(const effect of effects.splice(0))effect()?.();
+  assert.deepEqual(calls,[]);
+  Report(props);
+  const cleanups=effects.map(fn=>fn());
+  await new Promise(resolve=>setImmediate(resolve));
+  cleanups.forEach(fn=>fn?.());
+  assert.deepEqual(calls,[role==='customer'?'/orders/report':'/'+role+'/reports']);
+  const html=renderToStaticMarkup(Report(props));
+  assert.match(html,/dir="rtl"/);
+  assert.match(html,/كرة تدريب/);
+  assert.ok(html.includes(new Intl.NumberFormat('ar',{style:'currency',currency:'ILS'}).format(35)));
+ }
 });

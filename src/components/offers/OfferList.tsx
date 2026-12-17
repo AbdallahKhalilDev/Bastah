@@ -1,4 +1,6 @@
 'use client';
+import { confirmAction } from '@/components/ActionDialog';
+import ShopAvatar from '@/components/shops/ShopAvatar';
 import Link from 'next/link';
 import axios from 'axios';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -9,7 +11,7 @@ import ProductImage from '@/components/products/ProductImage';
 
 type Offer = {
     _id: string; title: string; titleAr: string; body: string; bodyAr: string; endsAt: string; isActive: boolean;
-    shop: { _id: string; name: string; isVerified?: boolean };
+    shop: { _id: string; name: string; logoUrl?:string|null; isVerified?: boolean };
     product?: { _id: string; name: string; nameAr: string; imageUrl: string };
     createdBy?: { _id: string; role: string };
 };
@@ -59,7 +61,7 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false,
         finally {setBusy(false);}
     }
     async function toggle(offer:Offer) {
-        if (busy || !window.confirm(ar?'تأكيد تغيير حالة الحملة؟':'Change campaign status?')) return;
+        if (busy || !await confirmAction(ar, ar?'تأكيد تغيير حالة الحملة؟':'Change campaign status?')) return;
         setBusy(true);
         try {await api.patch(endpoint+'/'+offer._id,{isActive:!offer.isActive});refresh(v=>v+1);}
         catch(e){setMessage(errorMessage(e));} finally{setBusy(false);}
@@ -83,7 +85,7 @@ export default function OfferList({lang, shop, mode='public', allowCreate=false,
         const canEdit = mode==='admin' || (mode==='seller' && offer.createdBy?._id === (user?.id || user?._id));
         const title = ar?offer.titleAr:offer.title;
         return <article key={offer._id} className="space-y-2 rounded-lg border border-slate-200 bg-white p-4">
-          <div className="text-sm">{offer.shop.name} {offer.shop.isVerified && (ar?'· موثّق':'· Verified')}</div>
+          <div className="flex items-center gap-2 text-sm"><ShopAvatar {...offer.shop}/>{offer.shop.name} {offer.shop.isVerified && (ar?'· موثّق':'· Verified')}</div>
           <h3 className="font-bold">{title}</h3><p>{ar?offer.bodyAr:offer.body}</p>
           <div className="text-sm">{ar?'حتى':'Until'} {new Date(offer.endsAt).toLocaleDateString(lang)}</div>
           {mode==='public' ? <Link className="flex items-center gap-2 font-bold underline" href={'/'+lang+(offer.product?'/products/'+offer.product._id:'/shops/'+offer.shop._id)}>

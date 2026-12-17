@@ -1,5 +1,6 @@
 'use client';
 
+import DeliveryZonesInput, {readZones} from '@/components/shops/DeliveryZonesInput';
 import { useAuthStore } from '@/store/useAuthStore';
 import { getCategories } from '@/lib/api';
 import type { Category } from '@/types';
@@ -38,7 +39,7 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
         try {
             const shopId = await register({
                 name: value('name'), email: value('email').toLowerCase(), phone: value('phone'), password,
-                shop: {
+                shop: { deliveryZones:readZones(form),
                     name: value('shopName'), phone: value('shopPhone') || undefined,
                     area: value('area') || undefined, address: value('address') || undefined,
                     description: value('description') || undefined, category: value('category') || undefined,
@@ -91,6 +92,7 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                 </fieldset>
                 {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
                 <div className="flex flex-col items-center gap-4 border-t border-slate-100 pt-5 sm:flex-row">
+                    <DeliveryZonesInput ar={ar}/>
                     <button disabled={pending} className="w-full rounded-xl bg-[#1a365d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#254b77] sm:w-auto">{pending ? (ar ? 'جارٍ إنشاء الحساب…' : 'Creating account…') : (ar ? 'إنشاء الحساب والمتجر' : 'Create account and shop')}</button>
                 </div>
             </form>

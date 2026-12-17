@@ -1,4 +1,7 @@
 'use client';
+import { ask, confirmAction } from '@/components/ActionDialog';
+import PeriodReport from '@/components/orders/PeriodReport';
+import MediaEditor from '@/components/shops/MediaEditor';
 import { useEffect, useState, type ReactNode, type FormEvent } from 'react';
 import Link from 'next/link';
 import api from '@/lib/api';
@@ -11,14 +14,14 @@ import OfferList from '@/components/offers/OfferList';
 import AccountSecurity from '@/components/auth/AccountSecurity';
 
 const modules = {
-  stats: ['نظرة عامة','Overview'], users:['الحسابات','Accounts'], shops:['المتاجر','Shops'], listings:['الأسعار والمخزون','Listings'],
+  reports:['التقرير المالي','Financial report'], stats: ['نظرة عامة','Overview'], users:['الحسابات','Accounts'], shops:['المتاجر','Shops'], listings:['الأسعار والمخزون','Listings'],
   products:['الكتالوج','Products'], categories:['الفئات','Categories'], areas:['مناطق التوصيل','Areas'], reviews:['التقييمات','Reviews'],
   orders:['الطلبات','Orders'], offers:['الحملات','Promotions'], announcements:['إرسال إعلان','Announcements'], security:['أمان الحساب','Account security']
 };
 type Section = keyof typeof modules;
 type Resource = 'shops'|'products'|'categories'|'areas'|'listings'|'reviews';
 interface Entry {
-  _id:string; name?:string; nameAr?:string; isVerified?:boolean; lock?:{reason:string}; isActive?:boolean; isFeatured?:boolean;
+  _id:string; logoUrl?:string; imageUrl?:string; name?:string; nameAr?:string; isVerified?:boolean; lock?:{reason:string}; isActive?:boolean; isFeatured?:boolean;
   product?:{name:string;nameAr:string}; shop?:{name:string}; price?:number; inStock?:boolean; rating?:number; comment?:string;
   reply?: ReviewReply | null;
   author?:{name:string}; owner?:{name:string}; productCount?:number; shopCount?:number;
@@ -46,7 +49,7 @@ export default function AdminCenter({lang,children,initialSection}:{lang:string;
     <div className="grid items-start gap-5 md:grid-cols-[12rem_minmax(0,1fr)]"><nav className="flex flex-wrap gap-1 rounded-xl border bg-white p-2 md:flex-col">
     {(Object.keys(modules) as Section[]).map(id=><button key={id} aria-current={id===section?'page':undefined} className={'rounded-md px-3 py-2 text-start '+(id===section?'bg-[#1a365d] text-white':'')} onClick={()=>{setSection(id); const url=new URL(window.location.href);url.searchParams.set('section',id);window.history.replaceState(window.history.state,'',url);}}>{modules[id][ar?0:1]}</button>)}</nav>
     <section key={token+section} className="space-y-3">
-    {section==='users'?children:section==='stats'?<Stats ar={ar}/>:section==='security'?<AccountSecurity ar={ar} saving={false}/>:section==='orders'?<OrdersView lang={lang} seller/>:
+    {section==='reports'?<PeriodReport lang={lang} role="admin"/>:section==='users'?children:section==='stats'?<Stats ar={ar}/>:section==='security'?<AccountSecurity ar={ar} saving={false}/>:section==='orders'?<OrdersView lang={lang} seller/>:
      section==='offers'?<OfferList lang={lang} mode="admin"/>:section==='announcements'?<Announcement ar={ar}/>:<Resources section={section} lang={lang}/>}
     </section></div></div>;
 }
@@ -92,18 +95,19 @@ function Resources({section,lang}:{section:Resource;lang:string}) {
         {row.lock && <p>{row.lock.reason}</p>}
         {tax && <small>{ar?'عدد الاستخدامات':'Usage count'} · {row.productCount ?? row.shopCount}</small>}
       </div><fieldset disabled={busy} className="flex flex-wrap gap-2">
+      {(section==='shops'||section==='products') && <MediaEditor ar={ar} endpoint={'/'+section+'/'+row._id+(section==='shops'?'/logo':'/image')} value={section==='shops'?row.logoUrl:row.imageUrl} onChange={()=>setV(x=>x+1)}/>}
       {(tax || section==='products') && <><button className={button} onClick={()=>setEditing(row)}>{ar?'تعديل الاسم':'Rename'}</button>
-        <button className={button} onClick={()=>{if(window.confirm(ar?'تأكيد تغيير الظهور؟':'Change visibility?'))void mutate(()=>api.patch(base+'/'+row._id+(tax?'':'/active'),{isActive:!row.isActive}));}}>{row.isActive?(ar?'إخفاء':'Hide'):(ar?'إظهار':'Show')}</button></>}
+        <button className={button} onClick={async ()=>{if(await confirmAction(ar, ar?'تأكيد تغيير الظهور؟':'Change visibility?'))void mutate(()=>api.patch(base+'/'+row._id+(tax?'':'/active'),{isActive:!row.isActive}));}}>{row.isActive?(ar?'إخفاء':'Hide'):(ar?'إظهار':'Show')}</button></>}
       {section==='products' && <button className={button} onClick={()=>void mutate(()=>api.patch('/products/'+row._id+'/feature',{isFeatured:!row.isFeatured}))}>{row.isFeatured?(ar?'إلغاء التمييز':'Unfeature'):(ar?'تمييز':'Feature')}</button>}
       {section==='shops' && <><button className={button} onClick={()=>void mutate(()=>api.patch(base+'/'+row._id+'/verify',{isVerified:!row.isVerified}))}>{row.isVerified?(ar?'إلغاء التوثيق':'Unverify'):(ar?'توثيق':'Verify')}</button>
-        <button className={button} onClick={()=>{
-          const reason=row.lock?undefined:window.prompt(ar?'سبب القفل':'Lock reason')?.trim();
-          if(row.lock?!window.confirm(ar?'فك قفل المتجر؟':'Unlock shop?'):!reason)return;
+        <button className={button} onClick={async ()=>{
+          const reason=row.lock?undefined:(await ask(ar, ar?'سبب القفل':'Lock reason', {input: 'required', danger: true}))?.trim();
+          if(row.lock?!await confirmAction(ar, ar?'فك قفل المتجر؟':'Unlock shop?'):!reason)return;
           void mutate(()=>api.patch(base+'/'+row._id+'/lock',{locked:!row.lock,reason}));
         }}>{row.lock?(ar?'فك القفل':'Unlock'):(ar?'قفل':'Lock')}</button>
         {row.isActive && <button className={button} onClick={()=>setShop(row._id)}>{ar?'حملات المتجر':'Shop promotions'}</button>}</>}
-      {section==='reviews' && row.reply && <button className={button} onClick={()=>{if(window.confirm(ar?'حذف ردّ المتجر؟':'Remove shop reply?'))void mutate(()=>api.delete('/reviews/'+row._id+'/reply'));}}>{ar?'حذف الرد':'Remove reply'}</button>}
-      {section==='reviews' && <button className={button} onClick={()=>{if(window.confirm(ar?'حذف التقييم؟':'Delete review?'))void mutate(()=>api.delete('/reviews/'+row._id));}}>{ar?'حذف':'Delete'}</button>}
+      {section==='reviews' && row.reply && <button className={button} onClick={async ()=>{if(await confirmAction(ar, ar?'حذف ردّ المتجر؟':'Remove shop reply?', {remove:true}))void mutate(()=>api.delete('/reviews/'+row._id+'/reply'));}}>{ar?'حذف الرد':'Remove reply'}</button>}
+      {section==='reviews' && <button className={button} onClick={async ()=>{if(await confirmAction(ar, ar?'حذف التقييم؟':'Delete review?', {remove:true}))void mutate(()=>api.delete('/reviews/'+row._id));}}>{ar?'حذف':'Delete'}</button>}
       </fieldset></article>)}
     {r?.data?.[section]?.length===0 && <p>{ar?'لا توجد نتائج':'No results'}</p>}
     {shop && <OfferList key={shop} mode="admin" shop={shop} lang={lang} allowCreate/>}
@@ -115,7 +119,7 @@ function Announcement({ar}:{ar:boolean}){
   async function send(e:FormEvent<HTMLFormElement>){
     e.preventDefault(); const form=e.currentTarget;
     const data=Object.fromEntries(new FormData(form));
-    if(busy || !window.confirm((ar?'إرسال إعلان نهائي إلى الجمهور المحدد؟ ':'Send permanently to the selected audience? ')+data.audience))return;
+    if(busy || !await confirmAction(ar, (ar?'إرسال إعلان نهائي إلى الجمهور المحدد؟ ':'Send permanently to the selected audience? ')+data.audience))return;
     setBusy(true);setMessage('');
     try{const {data:result}=await api.post('/admin/announcements',data);setMessage((ar?'عدد المستلمين: ':'Recipients: ')+result.sent);form.reset();}
     catch(err){setMessage(errorMessage(err));}finally{setBusy(false);}

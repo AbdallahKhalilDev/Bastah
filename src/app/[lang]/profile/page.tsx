@@ -59,7 +59,7 @@ function ProfileContent({lang}:{lang:string}) {
           {isAr ? 'حسابي الشخصي' : 'My Account'}
         </h1>
 
-        <div className="flex flex-col lg:flex-row gap-8">
+        <div className="flex flex-col lg:flex-row gap-5 xl:gap-8">
           
           {/* Sidebar */}
           <div className="w-full lg:w-80 shrink-0 space-y-6">
@@ -68,7 +68,7 @@ function ProfileContent({lang}:{lang:string}) {
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80 flex flex-col items-center relative overflow-hidden"
+              className="bg-white rounded-3xl p-4 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80 flex flex-col items-center relative overflow-hidden"
             >
               <div className="absolute top-0 left-0 w-full h-24 bg-gradient-to-br from-[#1a365d] to-[#2b4c7e]"></div>
               
@@ -118,9 +118,9 @@ function ProfileContent({lang}:{lang:string}) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80"
+              className="bg-white rounded-3xl p-4 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80"
             >
-              <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-100">
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-6 pb-6 border-b border-gray-100">
                 <h3 className="text-2xl font-black text-gray-800">
                   {isAr ? 'إعدادات الحساب' : 'Account Settings'}
                 </h3>
@@ -160,9 +160,9 @@ function ProfileContent({lang}:{lang:string}) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80"
+              className="bg-white rounded-3xl p-4 sm:p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100/80"
             >
-              <div className="flex items-center justify-between mb-8 pb-6 border-b border-gray-100">
+              <div className="flex items-center justify-between flex-wrap gap-2 mb-6 pb-6 border-b border-gray-100">
                 <div className="flex items-center gap-3">
                   <Package className="w-7 h-7 text-[#1a365d]" />
                   <h3 className="text-2xl font-black text-gray-800">
@@ -198,7 +198,7 @@ function ProfileContent({lang}:{lang:string}) {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between md:justify-end gap-8 border-t md:border-t-0 pt-4 md:pt-0 border-gray-100 mt-2 md:mt-0">
+                    <div className="flex items-center justify-between md:justify-end flex-wrap gap-3 lg:gap-8 border-t md:border-t-0 pt-4 md:pt-0 border-gray-100 mt-2 md:mt-0">
                       <div className="text-left md:text-right">
                         <p className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">{isAr ? 'الإجمالي' : 'Total'}</p>
                         <p className="font-black text-[#1a365d] text-xl">{order.total} ₪</p>

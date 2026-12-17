@@ -1,4 +1,6 @@
 'use client';
+import DeliveryZonesInput,{readZones} from '@/components/shops/DeliveryZonesInput';
+import MediaEditor from '@/components/shops/MediaEditor';
 import { useEffect, useState, type FormEvent } from 'react';
 import api, { getCategories } from '@/lib/api';
 import { errorMessage } from '@/lib/errors';
@@ -28,7 +30,10 @@ export function ShopSettings({ shop, ar, onSaved }: { shop?: ManagedShop; ar: bo
     async function save(e: FormEvent<HTMLFormElement>, delivery = false) {
         e.preventDefault();
         if (busy) return;
-        const fields = Object.fromEntries(new FormData(e.currentTarget));
+        const form = new FormData(e.currentTarget);
+        const deliveryZones = readZones(form);
+        form.delete('zoneArea');form.delete('zoneFee');
+        const fields = Object.fromEntries(form);
         setBusy(true);
         setMessage('');
         try {
@@ -37,8 +42,8 @@ export function ShopSettings({ shop, ar, onSaved }: { shop?: ManagedShop; ar: bo
                 onSaved({...shop, deliveryZones:zones.map(z => ({area:choices.find(a=>a._id===z.area)!,fee:Number(z.fee)}))});
             } else {
                 if (!fields.category) delete fields.category;
-                const {data} = shop ? await api.patch('/shops/' + shop._id, fields) : await api.post('/shops', fields);
-                onSaved({...shop,...data.shop});
+                const {data} = shop ? await api.patch('/shops/' + shop._id, fields) : await api.post('/shops', {...fields,deliveryZones});
+                onSaved({...shop,...data.shop,deliveryZones:shop?.deliveryZones ?? (data.shop.deliveryZones || []).map((z:{area:string;fee:number})=>({...z,area:areas.find(a=>a._id===z.area) || {_id:z.area,name:z.area}}))});
             }
             setMessage(ar?'تم الحفظ':'Saved');
         } catch (err) { setMessage(errorMessage(err)); }
@@ -48,9 +53,11 @@ export function ShopSettings({ shop, ar, onSaved }: { shop?: ManagedShop; ar: bo
     const currentCategory = typeof shop?.category === 'object' ? shop.category : undefined;
     const cats = currentCategory && !categories.some(c=>c._id===currentCategory._id) ? [currentCategory,...categories] : categories;
     return <section className="space-y-5 rounded-xl bg-white p-5">
+      {shop && <MediaEditor ar={ar} endpoint={'/shops/'+shop._id+'/logo'} value={shop.logoUrl} locked={!!shop.lock} onChange={logoUrl=>onSaved({...shop,logoUrl:logoUrl || undefined})}/>}
       <form onSubmit={save} className="grid gap-3 sm:grid-cols-2">
         {(['name','phone','area','address','description'] as const).map((key,i)=><label key={key}>{(ar?['اسم المتجر','هاتف المتجر','المنطقة','العنوان','الوصف']:['Shop name','Public phone','Area','Address','Description'])[i]}<input className={field} name={key} required={i<2} maxLength={[100,20,100,200,1000][i]} defaultValue={shop?.[key] || ''}/></label>)}
         <label>{ar?'التصنيف':'Category'}<select className={field} name="category" defaultValue={currentCategory?._id || ''}><option value="">—</option>{cats.map(c=><option key={c._id} value={c._id}>{ar?c.nameAr:c.name}</option>)}</select></label>
+        {!shop && <DeliveryZonesInput ar={ar}/>}
         <button disabled={busy} className={button}>{shop?(ar?'حفظ بيانات المتجر':'Save shop'):(ar?'إنشاء المتجر':'Create shop')}</button>
       </form>
       {shop && <form onSubmit={e=>save(e,true)} className="space-y-3 border-t pt-4"><h3 className="font-bold">{ar?'مناطق التوصيل ورسومها بالشيكل':'Delivery areas and fees (ILS)'}</h3>
@@ -80,6 +87,7 @@ export function CreatedProducts({ ar }: { ar:boolean }) {
     },[page,version]);
     return <section className="space-y-3"><h2 className="text-xl font-bold">{ar?'منتجات أضفتها للكتالوج':'Products I added'}</h2>
     {items.map(item=><details className="rounded-xl bg-white p-4" key={item._id}><summary>{ar?item.nameAr:item.name} {item.isActive===false && (ar?'· مخفي بواسطة بسطة':'· Hidden by Bastah')}</summary>
+      {item.canEdit && <MediaEditor ar={ar} value={item.imageUrl} endpoint={'/products/'+item._id+'/image'} onChange={()=>setVersion(v=>v+1)}/>}
       {item.canEdit ? <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={async e=>{
           e.preventDefault(); if(busy)return;
           const data=Object.fromEntries(new FormData(e.currentTarget));setBusy(true);

@@ -19,6 +19,22 @@
   body {
     @apply bg-[#f0f4f8] text-slate-800;
   }
+
+  /* Allow nested panels to shrink around long shop names and form controls. */
+  :where(main, footer) :where(.flex, .grid) > :where(div, section, article, aside, form, fieldset, label, nav) {
+    min-inline-size: 0;
+  }
+  :where(main, footer) :where(input, select, textarea, fieldset) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  :where(main, footer) :where(h1, h2, h3, p, dd, bdi) {
+    overflow-wrap: anywhere;
+  }
+  @media (width < 40rem) {
+    .report-controls > :where(label, select, input) { inline-size: 100%; }
+    .report-controls label > :where(input, select) { display: block; inline-size: 100%; }
+  }
 }
 
 @layer utilities {
@@ -49,4 +65,13 @@ button:disabled { cursor: not-allowed; opacity: .5; }
     --product-bar-clearance: calc(5rem + env(safe-area-inset-bottom, 0px));
     padding-bottom: var(--product-bar-clearance);
   }
+}
+
+@media print {
+ body:has(.period-report) *:has(.period-report) { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
+ body:has(.period-report) *:not(:has(.period-report)):not(.period-report):not(.period-report *) { display: none !important; }
+ .period-report .report-controls { display: none; }
+ .period-report tr, .period-report dl > div { break-inside: avoid; }
+ .period-report h3 { break-after: avoid; }
+ .period-report thead { display: table-header-group; }
 }
