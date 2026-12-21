@@ -93,7 +93,7 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
   };
 
   return (
-    <div className="bg-[#f0f4f8] min-h-screen pt-8 pb-8 flex flex-col h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)]">
+    <div className="min-h-screen pt-8 pb-8 flex flex-col h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)]">
 
       <div className="container mx-auto px-4 max-w-4xl flex-1 flex flex-col relative z-10 h-full">
 

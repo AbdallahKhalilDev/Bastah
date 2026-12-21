@@ -51,7 +51,7 @@ export default async function RootLayout({
         <Toaster position="bottom-center" />
         <NotificationListener />
         <Navbar dict={dict} lang={lang} />
-        <main className="flex-1">
+        <main className="marketplace-background flex-1">
           {children}
         </main>
         <Footer dict={dict} lang={lang} />

@@ -1,67 +1,32 @@
-'use client';
-import type { Dictionary } from '@/types/dictionary';
-import { motion } from 'framer-motion';
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowRight, Store } from 'lucide-react';
+import type { Dictionary } from '@/types/dictionary';
 
-export default function Hero({ dict, lang }: { dict: Dictionary, lang: string }) {
+export default function Hero({ dict, lang }: { dict: Dictionary; lang: string }) {
   return (
-    <section className="container mx-auto px-4 md:px-8 py-8">
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative rounded-[2rem] overflow-hidden min-h-72 md:min-h-96 flex items-center bg-[#e2e8f0]"
-      >
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center z-0"
-          style={{ backgroundImage: 'url("https://images.unsplash.com/photo-1533900298318-6b8da08a523e?q=80&w=2070&auto=format&fit=crop")' }}
-        ></div>
-        
-        {/* Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-l from-white/80 via-white/40 to-transparent z-10 md:hidden"></div>
-        <div className="absolute inset-0 bg-gradient-to-l from-[#e2e8f0]/90 via-[#e2e8f0]/40 to-transparent z-10 hidden md:block"></div>
-        
-        {/* Content */}
-        <div className="relative z-20 max-w-2xl px-6 md:px-12 py-8 text-[#1a365d]">
-          
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.5 }}
-            className="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight mb-6 text-[#1a365d]"
-          >
-            {dict.hero.title1}<br />{dict.hero.title2}
-          </motion.h1>
-          
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.5 }}
-            className="text-lg md:text-xl text-[#1a365d] mb-10 font-medium"
-          >
-            {dict.hero.subtitle}
-          </motion.p>
-          
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.5 }}
-            className="flex flex-wrap items-center gap-4"
-          >
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link href={`/${lang}/products`} className="bg-[#eab308] hover:bg-[#dca500] text-[#1a365d] font-extrabold px-8 py-4 rounded-xl transition-colors shadow-lg shadow-yellow-500/20 inline-block">
-                {dict.hero.shopNow}
-              </Link>
-            </motion.div>
-            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-              <Link href={`/${lang}/shops`} className="bg-white/90 hover:bg-white text-[#1a365d] font-bold px-8 py-4 rounded-xl transition-colors inline-block">
-                {dict.hero.discoverMore}
-              </Link>
-            </motion.div>
-          </motion.div>
+    <section className="mx-auto max-w-[2048px] px-2 pt-3 sm:px-3 lg:px-4">
+      <div className="relative isolate overflow-hidden rounded-3xl bg-[#081324] text-white md:flex md:min-h-[clamp(17rem,24vw,31rem)] md:items-center">
+        <div className="relative z-10 px-4 pt-7 text-center md:w-[46%] md:py-8 md:ps-[5%] md:text-start">
+          <h1 className="text-[clamp(2rem,4vw,4rem)] font-extrabold leading-[1.18]">
+            {dict.hero.title1}<br/><span className="text-[#ffb527]">{dict.hero.title2}</span>
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-slate-100 lg:text-lg">{dict.hero.subtitle}</p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 md:justify-start">
+            <Link href={`/${lang}/products`} className="inline-flex min-h-11 items-center gap-3 rounded-xl bg-[#ffb527] px-5 py-3 font-extrabold text-[#091b34] transition hover:bg-[#ffc653]">
+              {dict.hero.shopNow}<ArrowRight size={19} aria-hidden className="rtl:rotate-180"/>
+            </Link>
+            <Link href={`/${lang}/shops`} className="group inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold transition-colors hover:bg-white/10 hover:text-[#ffc653] focus-visible:bg-white/10">
+              <Store size={17} aria-hidden className="transition-transform motion-safe:group-hover:-translate-y-0.5"/>
+              {dict.hero.discoverMore}
+            </Link>
+          </div>
         </div>
-      </motion.div>
+        <div className="relative aspect-[2.35] md:absolute md:inset-y-0 md:end-0 md:w-[61%] md:aspect-auto md:ltr:-scale-x-100">
+          <Image src="/images/hero.webp" alt="" fill priority sizes="(min-width: 768px) 61vw, 100vw" className="object-cover md:object-contain md:[mask-image:linear-gradient(transparent,black_9%,black_91%,transparent)] lg:object-cover lg:[mask-image:none]"/>
+          <div className="absolute inset-0 bg-linear-to-b from-[#081324] to-transparent to-15% md:bg-linear-to-l md:to-20%"/>
+        </div>
+      </div>
     </section>
   );
 }

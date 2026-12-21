@@ -50,7 +50,7 @@ export default function CustomerSettings({ params }: { params: Promise<{ lang: s
     }
 
     return <AccountGate lang={lang} customer>
-        <div className="bg-[#f0f4f8] px-4 py-8 sm:py-12">
+        <div className="px-4 py-8 sm:py-12">
             <section aria-labelledby="customer-settings-title" className="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white">
                 <header className="bg-gradient-to-br from-[#1a365d] to-[#2b4c7e] px-6 py-7 text-white sm:px-8">
                     <h1 id="customer-settings-title" className="text-2xl font-bold">{ar ? 'إعدادات الحساب' : 'Account settings'}</h1>

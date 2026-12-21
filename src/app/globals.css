@@ -37,6 +37,43 @@
   }
 }
 
+.marketplace-background {
+  background-color: white;
+}
+
+@media screen {
+  .marketplace-background {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .marketplace-background::before,
+  .marketplace-background::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset-block: 0;
+    width: min(46%, 32rem);
+    z-index: -1;
+    background: url('/images/page-waves.svg') left top / 100% auto repeat-y;
+  }
+
+  .marketplace-background::before { left: 0; }
+  .marketplace-background::after {
+    right: 0;
+    transform: scaleX(-1);
+    background-position-y: -7rem;
+  }
+
+  @media (width < 40rem) {
+    .marketplace-background::before,
+    .marketplace-background::after {
+      opacity: .68;
+      background-size: 100% 28rem;
+    }
+  }
+}
+
 @layer utilities {
   .no-scrollbar::-webkit-scrollbar {
     display: none;

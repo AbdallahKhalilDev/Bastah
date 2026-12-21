@@ -40,7 +40,7 @@ function ProfileContent({lang}:{lang:string}) {
   }, [token]);
 
   if (isLoading || !isAuthenticated) {
-    return <div className="min-h-screen bg-[#f8fafc] pt-20" />;
+    return <div className="min-h-screen pt-20" />;
   }
 
   const joined=user?.createdAt ? new Date(user.createdAt) : null;
@@ -50,7 +50,7 @@ function ProfileContent({lang}:{lang:string}) {
   };
 
   return (
-    <div className="bg-[#f8fafc] min-h-screen pt-8 pb-24">
+    <div className="min-h-screen pt-8 pb-24">
       {/* Background Decor */}
       <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-[#1a365d]/5 to-transparent pointer-events-none"></div>
       

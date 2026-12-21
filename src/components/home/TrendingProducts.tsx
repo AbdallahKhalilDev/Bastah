@@ -44,13 +44,13 @@ export default function TrendingProducts({ dict, lang }: { dict: Dictionary, lan
   if (products.length === 0) return null;
 
   return (
-    <section className="container mx-auto px-4 md:px-8 py-12 relative">
-      <div className="flex items-end justify-between mb-8">
+    <section className="container mx-auto px-4 md:px-8 py-7 relative">
+      <div className="flex items-center justify-between gap-3 mb-5">
         <div>
-          <h2 className="text-3xl font-extrabold text-gray-800 mb-2">{dict.trending.title}</h2>
-          <p className="text-gray-500 font-medium">{dict.trending.subtitle}</p>
+          <h2 className="text-xl sm:text-3xl font-extrabold text-primary">{dict.trending.title}</h2>
+
         </div>
-        <Link className="font-bold underline" href={`/${lang}/products`}>{lang==='ar'?'عرض الكل':'View all'}</Link>
+        <Link className="shrink-0 rounded-xl px-3 py-2 text-sm font-bold text-primary transition-colors hover:bg-blue-50 hover:text-blue-800" href={`/${lang}/products`}>{lang==='ar'?'عرض الكل':'View all'}</Link>
       </div>
 
       <motion.div 
@@ -58,7 +58,7 @@ export default function TrendingProducts({ dict, lang }: { dict: Dictionary, lan
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-50px" }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
       >
         {products.map((product) => (
           <motion.div variants={itemVariants} key={product._id}>

@@ -51,7 +51,7 @@ export default function SellerProfile({ params }: { params: Promise<{ lang: stri
     }
 
     return <AccountGate lang={lang} seller>
-        <div className="bg-[#f0f4f8] px-4 py-8 sm:py-12">
+        <div className="px-4 py-8 sm:py-12">
             <section aria-labelledby="seller-profile-title" className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm md:grid-cols-[1fr_2fr]">
                 <div aria-hidden="true" className="relative min-h-24 overflow-hidden bg-[#182f4c] md:row-span-3">
                     <svg className="absolute inset-0 h-full w-full" viewBox="0 0 300 480" preserveAspectRatio="xMidYMid slice" fill="none" focusable="false">

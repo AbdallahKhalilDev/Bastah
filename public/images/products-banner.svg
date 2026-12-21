@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 960 200">
+ <defs>
+  <linearGradient id="silk" x1="0" y1="0" x2=".25" y2="1">
+   <stop stop-color="#b2dbff" stop-opacity=".65"/><stop offset=".5" stop-color="#4184c9" stop-opacity=".5"/><stop offset="1" stop-color="#1e569b" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".15" y2="1">
+   <stop stop-color="#ffe399"/><stop offset=".55" stop-color="#ffc24d"/><stop offset="1" stop-color="#bf771c"/>
+  </linearGradient>
+  <radialGradient id="light"><stop stop-color="#4788ce" stop-opacity=".46"/><stop offset="1" stop-color="#2863aa" stop-opacity="0"/></radialGradient>
+  <pattern id="stitch" width="5" height="5" patternUnits="userSpaceOnUse" x="-2.5" y="-2.5">
+   <path d="M-1.9-1.9 1.9 1.9M-1.9 1.9 1.9-1.9" transform="translate(2.5 2.5)" stroke="white" stroke-width="1.3"/>
+  </pattern>
+  <mask id="threads"><rect x="-110" y="-110" width="220" height="220" fill="url(#stitch)"/></mask>
+  <g id="leaf" fill="none" stroke="currentColor" stroke-width="6">
+   <path d="M0-8 -16-44 0-92 16-44Z M0-22V-77 M-9-55 0-44 9-55"/>
+  </g>
+  <g id="flower" mask="url(#threads)">
+   <use xlink:href="#leaf"/><use xlink:href="#leaf" transform="rotate(45)"/><use xlink:href="#leaf" transform="rotate(90)"/><use xlink:href="#leaf" transform="rotate(135)"/>
+   <use xlink:href="#leaf" transform="rotate(180)"/><use xlink:href="#leaf" transform="rotate(225)"/><use xlink:href="#leaf" transform="rotate(270)"/><use xlink:href="#leaf" transform="rotate(315)"/>
+   <circle r="17" fill="#ffc35a"/>
+  </g>
+  <path id="wave" d="M-20 114 Q70 13 217 119 T485 131 C640 34 720 220 980 212 V245H-20Z"/>
+ </defs>
+ <ellipse cx="210" cy="87" rx="420" ry="210" fill="url(#light)"/>
+ <g fill="url(#silk)" stroke="#96c9ff" stroke-width=".65">
+  <use xlink:href="#wave" opacity=".28" transform="translate(-62 -12)"/>
+  <use xlink:href="#wave" opacity=".85" transform="translate(40 5)"/>
+  <path opacity=".48" d="M0 185C174 180 196 97 385 137S536 80 780 217H0Z"/>
+ </g>
+ <use xlink:href="#flower" color="#c2e1ff" transform="translate(77 59) scale(.63)"/>
+ <use xlink:href="#flower" color="#ffce70" transform="translate(158 131) scale(.48)"/>
+ <use xlink:href="#flower" color="#85b5e7" opacity=".6" transform="translate(28 157) scale(.75)"/>
+ <g stroke="url(#gold)" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M216 177 224 90H305L313 179Z" fill="#0c3058"/>
+  <path d="M244 103V81C244 48 285 48 285 81V103"/>
+ </g>
+ <path d="M111 211 Q245 129 353 190T607 209" fill="#102c50" stroke="url(#gold)" stroke-width="1.2"/>
+ <path d="M0 197Q190 159 304 185C421 210 470 75 698 214H0" fill="url(#silk)" stroke="#84b6e0" stroke-width=".6"/>
+</svg>

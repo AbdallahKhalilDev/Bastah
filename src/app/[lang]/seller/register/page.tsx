@@ -57,7 +57,7 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
         return <label className="text-sm font-medium">{label}<input className={input} name={name} maxLength={maxLength} required={required} type={type} autoComplete={autoComplete} minLength={type === 'password' ? 6 : undefined}/></label>;
     }
 
-    return <div className="bg-[#f0f4f8] px-4 py-6 text-[#1a365d] sm:px-6 sm:py-10">
+    return <div className="px-4 py-6 text-[#1a365d] sm:px-6 sm:py-10">
         <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-[#dce4ee] bg-white shadow-[0_18px_60px_-36px_rgba(26,54,93,0.55)] lg:grid-cols-[1fr_2fr]">
             <header className="relative isolate flex flex-col justify-center overflow-hidden bg-gradient-to-br from-[#1a365d] to-[#2b4c7e] px-5 py-6 text-white sm:px-8 lg:px-9">
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">

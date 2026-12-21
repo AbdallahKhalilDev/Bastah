@@ -121,13 +121,13 @@ function CheckoutContent({lang}:{lang:string}) {
     return ()=>{active=false;};
   }, [items,visibleItems,retry]);
 
-  if (!mounted || isLoadingData || cartLoading) return <div className="min-h-screen bg-[#f8fafc] pt-20 flex justify-center"><div className="animate-spin w-8 h-8 border-4 border-[#1a365d] border-t-transparent rounded-full"></div></div>;
+  if (!mounted || isLoadingData || cartLoading) return <div className="min-h-screen pt-20 flex justify-center"><div className="animate-spin w-8 h-8 border-4 border-[#1a365d] border-t-transparent rounded-full"></div></div>;
 
   if (cartError) return <div role="alert" className="mx-auto max-w-xl py-12"><p>{cartError}</p><button className="underline" onClick={() => void fetchCart()}>{isAr ? 'إعادة تحميل السلة' : 'Reload cart'}</button></div>;
 
   if (items.length === 0 && !isSubmitting) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen flex flex-col items-center justify-center p-4">
         <h2 className="text-2xl font-bold text-[#1a365d] mb-4">
           {isAr ? 'عربة التسوق فارغة' : 'Your cart is empty'}
         </h2>
@@ -227,7 +227,7 @@ function CheckoutContent({lang}:{lang:string}) {
   };
 
   return (
-    <div className="bg-[#f8fafc] min-h-screen pt-12 pb-20">
+    <div className="min-h-screen pt-12 pb-20">
       {cartChangedOnReload && <p role="status" className="mx-auto max-w-6xl p-4">{isAr ? 'أُزيل عرض من السلة. راجع المبلغ المحدّث.' : 'A listing was removed from your cart. Review the updated amount.'}</p>}
       {(unavailable || checkoutIssue === 'cart') && <div role="alert" className="mx-auto max-w-6xl rounded-xl bg-amber-50 p-4">
         <Link className="underline" href={'/'+lang+'/cart'}>{isAr ? 'راجع المنتجات غير المتاحة وأزلها من السلة' : 'Review and remove unavailable items in your cart'}</Link></div>}

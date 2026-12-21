@@ -21,10 +21,10 @@ export default function DeliveryAreaFilter({ areas, selected, lang, owner }: Pro
   }
 
   return (
-    <label className="mb-5 flex flex-wrap items-center gap-3 text-sm text-primary">
+    <label className="flex flex-wrap items-center gap-3 text-sm text-primary">
       {ar ? 'منطقة التوصيل' : 'Delivery area'}
       <select key={selected} defaultValue={selected} onChange={event => selectArea(event.target.value)}
-        className="min-h-11 max-w-full rounded-lg border border-slate-300 bg-white px-3">
+        className="min-h-11 max-w-full rounded-xl border border-slate-200 font-bold bg-white px-3">
         <option value="">{ar ? 'جميع المناطق' : 'All areas'}</option>
         {areas.map(area => <option key={area._id} value={area._id}>{ar ? area.nameAr : area.name}</option>)}
       </select>

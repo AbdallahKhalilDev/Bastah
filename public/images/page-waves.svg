@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 480 920" fill="none">
+  <defs>
+    <linearGradient id="mist" x1="0" y1="0" x2=".18" y2=".75">
+      <stop stop-color="#93c5fd" stop-opacity=".45"/>
+      <stop offset=".48" stop-color="#d9eeff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="edge"><path fill="url(#fade)" d="M0 0h480v920H0z"/></mask>
+    <path id="star" d="M0-36 7-16 25-25 16-7 36 0 16 7 25 25 7 16 0 36-7 16-25 25-16 7-36 0-16-7-25-25-7-16Z"/>
+    <g id="waves" stroke="#afd8ff" stroke-opacity=".8" fill="url(#mist)">
+      <path d="M-4 234Q155 103 344 202T500 177V290Q228 70-4 354Z"/>
+      <path d="M-4 288C161 215 268 291 492 176V364Q210 234-4 390Z"/>
+    </g>
+  </defs>
+  <g mask="url(#edge)">
+    <use xlink:href="#waves"/>
+    <use xlink:href="#waves" transform="translate(0 962) scale(1 -1)"/>
+    <g stroke="#8dbef4" stroke-width="1.25">
+      <use xlink:href="#star" transform="translate(15 106) scale(.35)"/>
+      <use xlink:href="#star" transform="translate(15 540) scale(.34)"/>
+      <path d="m14 435 9 9-9 9-9-9zM94 811l6 6-6 6-6-6z"/>
+    </g>
+  </g>
+</svg>

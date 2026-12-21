@@ -21,7 +21,7 @@ export default async function ProductPage({
 
 
   return (
-    <div className="bg-white min-h-screen">
+    <div className="min-h-screen">
       <ProductDetails selectedListingId={(await searchParams).listing} key={productId} dict={dict} lang={lang} productId={productId} initialData={initialData} />
     </div>
   );

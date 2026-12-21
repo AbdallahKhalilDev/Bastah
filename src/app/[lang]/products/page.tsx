@@ -1,3 +1,4 @@
+import DirectoryHeader from '@/components/DirectoryHeader';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowDownWideNarrow, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, PackageOpen } from 'lucide-react';
@@ -33,25 +34,16 @@ export default async function ProductsPage({ params, searchParams }: {
   const Arrow = ar ? ArrowLeft : ArrowRight;
   const pageButton = 'grid h-11 min-w-11 place-items-center rounded-xl border text-sm font-bold transition-colors';
 
-  return <div className="min-h-screen bg-[#f7f9fc] pb-16 md:pb-20">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-7 md:pt-9">
-      <nav aria-label={ar ? 'مسار الصفحة' : 'Breadcrumb'} className="mb-5 flex items-center gap-2 text-sm text-[#718198]">
-        <Link href={`/${lang}`} className="transition-colors hover:text-[#1a365d]">{ar ? 'الرئيسية' : 'Home'}</Link>
-        <span aria-hidden="true">/</span><span aria-current="page" className="font-medium text-[#1a365d]">{ar ? 'المنتجات' : 'Products'}</span>
-      </nav>
-      <header className="pb-5">
-        <div>
-          <h1 className="text-3xl md:text-4xl font-extrabold leading-[1.25] text-[#173353]">{ar ? 'جميع المنتجات' : 'All products'}<span className="text-[#a88b4b]">.</span></h1>
-          <p className="mt-2 max-w-lg text-base leading-8 text-[#687b91]">{ar ? 'تصفّح منتجات المتاجر المحلية، وقارن عروضها.' : 'Explore products from local shops and compare their offers.'}</p>
-        </div>
-      </header>
+  return <div className="min-h-screen pb-16 md:pb-20">
+    <div className="mx-auto max-w-[1680px] px-3 sm:px-6 lg:px-8 pt-4">
+      <DirectoryHeader lang={lang} section="products"/>
 
-      <section aria-label={ar ? 'كتالوج المنتجات' : 'Product catalog'} className="border-t border-[#1a365d]/[0.07] pt-6 md:pt-7">
+      <section aria-label={ar ? 'كتالوج المنتجات' : 'Product catalog'} className="pt-5">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-[#61738a]">{products.length ? (ar ? <>عرض <span className="font-bold text-[#1a365d] tabular-nums">{format(start)}–{format(end)}</span> من {format(total)} منتجًا</> : <>Showing <span className="font-bold text-[#1a365d] tabular-nums">{format(start)}–{format(end)}</span> of {format(total)} products</>) : (ar ? `${format(total)} منتج` : `${format(total)} products`)}</p>
           <span className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#526780]"><ArrowDownWideNarrow className="h-4 w-4" strokeWidth={1.6} aria-hidden="true"/>{ar ? 'الأحدث أولًا' : 'Newest first'}</span>
         </div>
-        {products.length ? <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+        {products.length ? <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(product => <CatalogProductCard key={product._id} product={product} lang={lang}/>)}
         </div> : <div className="rounded-2xl border border-[#e1e8f0] bg-white py-16 px-5 text-center">
           <PackageOpen className="mx-auto mb-4 h-10 w-10 text-[#9aabc0]" strokeWidth={1.4} aria-hidden="true"/>

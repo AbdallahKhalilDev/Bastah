@@ -6,7 +6,7 @@ import ShopTabs from '@/components/shops/ShopTabs';
 import { getDictionary } from '@/i18n/dictionaries';
 import { getShopProducts } from '@/lib/api';
 import axios from 'axios';
-import Link from 'next/link';
+
 import { notFound } from 'next/navigation';
 
 export default async function ShopDetailsPage({
@@ -52,18 +52,11 @@ export default async function ShopDetailsPage({
 
 
   return (
-    <div className="pb-20">
-      {/* Header section with cover, logo, and store details */}
+    <div className="mx-auto max-w-6xl space-y-4 px-3 pt-4 pb-14 sm:px-6 lg:px-8">
       <ShopDetailsHeader shop={shop} dict={dict} lang={lang} />
 
-      {/* Main Content Area */}
-      <div className="container mx-auto px-4 md:px-8">
-        
-        {typeof shop.owner==='object' && shop.owner?._id && <Link className="my-3 inline-block underline" href={'/'+lang+'/shops?owner='+shop.owner._id}>{lang==='ar'?'متاجر هذا التاجر':'Shops by this seller'}</Link>}
-        <OfferList key={shopId} lang={lang} shop={shopId}/>
-        <ShopTabs key={String(reviews)} productsError={productsError} reviewsInitiallyOpen={reviews} shop={shop} products={products} dict={dict} lang={lang} />
-        
-      </div>
+      <OfferList key={shopId} lang={lang} shop={shopId}/>
+      <ShopTabs key={String(reviews)} productsError={productsError} reviewsInitiallyOpen={reviews} shop={shop} products={products} dict={dict} lang={lang} />
     </div>
   );
 }

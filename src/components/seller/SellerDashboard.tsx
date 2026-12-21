@@ -106,7 +106,7 @@ function Dashboard({ lang, initialTab }: {
     finally {
         setBusy(false);
     } }
-    return <div className="min-h-screen bg-[#f7f9fc] text-[#1a365d]"><div className="mx-auto max-w-6xl px-4 sm:px-6 py-7 md:py-9">
+    return <div className="min-h-screen text-[#1a365d]"><div className="mx-auto max-w-6xl px-4 sm:px-6 py-7 md:py-9">
  <header className="flex flex-wrap items-start justify-between gap-4 mb-7">
  <div><p className="mb-2 text-xs font-bold text-[#8a713a]">{ar ? 'بسطة للأعمال' : 'Bastah for business'}</p><h1 className="text-2xl sm:text-3xl font-bold">{ar ? 'مركز البائع' : 'Seller center'}</h1><p className="mt-2 text-sm text-[#718198]">{ar ? `مرحبًا ${user?.name || ''}، أدر عروض متجرك وطلباتك من هنا.` : `Welcome ${user?.name || ''}. Manage your offers and orders here.`}</p></div>
  </header>

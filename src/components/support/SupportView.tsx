@@ -66,7 +66,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
   }, [faqItems, faqCategory, faqSearch]);
 
   return (
-    <div className="bg-gradient-to-b from-[#eaf1f8]/60 via-[#f8fafc] to-[#f8fafc] min-h-screen pt-12 pb-24 selection:bg-[#1a365d] selection:text-white">
+    <div className="min-h-screen pt-12 pb-24 selection:bg-[#1a365d] selection:text-white">
       <div className="container mx-auto px-4 md:px-8 max-w-6xl">
         
         {/* HERO HEADER */}

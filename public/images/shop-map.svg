@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 760 220" fill="none">
+ <defs>
+  <pattern id="blocks" width="180" height="146" patternUnits="userSpaceOnUse" patternTransform="rotate(-24) skewX(8)">
+   <path stroke="#b8e0ff" stroke-opacity=".24" stroke-width="2" d="M0 0H180V146H0ZM0 65H180M76 0V146M125 65V146M0 105H76M142 0V65"/>
+   <path fill="#99ceff" fill-opacity=".1" d="M5 5H70V60H5ZM81 70H120V140H81ZM131 70H175V140H131Z"/>
+  </pattern>
+  <radialGradient id="light"><stop stop-color="#3186ce"/><stop offset="1" stop-color="#174275" stop-opacity="0"/></radialGradient>
+  <linearGradient id="pin" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#b8e1ff"/></linearGradient>
+  <g id="point"><circle r="15" fill="#8ccfff" fill-opacity=".3"/><circle r="6" stroke="white" stroke-width="3" fill="#1872bd"/></g>
+  <g id="marker"><path d="M0 0Q-26-27-26-43A26 26 0 1 1 26-43Q26-27 0 0Z" fill="url(#pin)"/><circle cy="-43" r="10" fill="#174275"/></g>
+ </defs>
+ <ellipse cx="300" cy="114" rx="420" ry="228" fill="url(#light)"/>
+ <rect width="760" height="220" fill="url(#blocks)"/>
+ <g stroke="#a2d5ff" stroke-opacity=".32" stroke-width="6">
+  <path d="M-20 130 150 55 242 71 510-49M105 246 343 141 469 172 793 25M163-15 242 71 260 178 340 257M415-18 510 87 630 244"/>
+ </g>
+ <path d="M-10 208 105 157 183 180 338 111 451 142 544 99 639 124" stroke="#0b3461" stroke-opacity=".6" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M-10 208 105 157 183 180 338 111 451 142 544 99 639 124" stroke="#fff" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round" stroke-linejoin="round"/>
+ <use xlink:href="#point" x="105" y="157"/><use xlink:href="#marker" transform="translate(105 150) scale(.72)"/>
+ <use xlink:href="#point" x="544" y="99"/><use xlink:href="#marker" transform="translate(544 92) scale(.86)"/>
+ <g transform="translate(307 125)">
+  <ellipse cy="18" rx="57" ry="16" fill="#072b5e" opacity=".38"/>
+  <ellipse cy="16" rx="38" ry="10" stroke="#b7e8ff" stroke-width="2"/>
+  <path d="M0 13C-16-5-57-37-57-65A57 57 0 1 1 57-65C57-37 16-5 0 13" fill="#0c4889" transform="translate(0 6) scale(.87)"/>
+  <path d="M0 13C-16-5-57-37-57-65A57 57 0 1 1 57-65C57-37 16-5 0 13" fill="url(#pin)" stroke="white" stroke-width="2" transform="scale(.87)"/>
+  <g transform="translate(0 -54)" stroke="#123f73" stroke-width="3.5" stroke-linejoin="round">
+   <path d="M-23-4V20Q-23 24-19 24H19Q23 24 23 20V-4M-7 24V9H7V24"/>
+   <path d="M-28-6-21-23H21L28-6Q28 7 14 0Q6 7 0 0Q-6 7-14 0Q-28 7-28-6Z" fill="#e6f5ff"/>
+   <path d="M-14 0-10-23M14 0 10-23M0 0V-23"/>
+  </g>
+ </g>
+</svg>

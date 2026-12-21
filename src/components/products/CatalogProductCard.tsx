@@ -18,7 +18,7 @@ export default function CatalogProductCard({ product, lang, isNew = false }: { p
   const href = `/${lang}/products/${product._id}`;
   const Arrow = ar ? ArrowUpLeft : ArrowUpRight;
 
-  return <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-[#1a365d]/[0.06] transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-18px_rgba(26,54,93,0.2)]">
+  return <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-[1.25rem] bg-white shadow-sm ring-1 ring-[#1a365d]/[0.06] transition-[box-shadow,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-18px_rgba(26,54,93,0.2)]">
       <div className="relative">
         <Link href={href} className="block relative aspect-square overflow-hidden bg-[#f0f3f7]" aria-label={name}>
           <ProductImage product={product} alt={name} sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, (max-width: 1439px) 23vw, 308px" className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.045]"/>
@@ -31,11 +31,11 @@ export default function CatalogProductCard({ product, lang, isNew = false }: { p
       </div>
       <div className="flex flex-1 flex-col p-2.5 min-[400px]:p-3.5 sm:p-5">
         <p className="mb-1.5 min-h-4 truncate text-[11px] sm:text-xs font-medium text-[#718198]">{category || (ar ? 'من متاجر بسطة' : 'From Bastah shops')}</p>
-        <h2 className="text-base sm:text-lg font-bold leading-7 text-[#173353]"><Link href={href} className="line-clamp-2 transition-colors duration-300 hover:text-[#8a713a]">{name}</Link></h2>
+        <h2 className="text-base sm:text-lg font-bold leading-7 text-[#173353]"><Link href={href} className="line-clamp-2 transition-colors duration-300 hover:text-blue-700">{name}</Link></h2>
         <div className="mt-auto pt-4">
-          <Link href={href} className="group/offer flex min-h-12 items-center justify-between gap-1 sm:gap-2 rounded-full bg-[#1a365d] ps-2 sm:ps-4 pe-1.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-[0_5px_14px_-7px_rgba(26,54,93,0.45)] transition-[background-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#254b77] active:scale-[0.98]">
+          <Link href={href} className="group/offer flex min-h-12 items-center justify-between gap-1 sm:gap-2 rounded-xl bg-[#112b49] ps-2 sm:ps-4 pe-1.5 py-1.5 text-xs sm:text-sm font-bold text-white shadow-[0_5px_14px_-7px_rgba(26,54,93,0.45)] transition-[background-color,transform,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#254b77] active:scale-[0.98]">
             <span>{ar ? 'قارن الأسعار' : 'Compare prices'}</span>
-            <span className="grid size-6 min-[400px]:size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-[#b59a60] text-white transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/offer:-translate-y-0.5"><Arrow className="size-[18px]" strokeWidth={1.6} aria-hidden="true"/></span>
+            <span className="grid size-6 min-[400px]:size-8 sm:size-9 shrink-0 place-items-center rounded-lg bg-[#ffb527] text-[#081324] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/offer:-translate-y-0.5"><Arrow className="size-[18px]" strokeWidth={1.6} aria-hidden="true"/></span>
           </Link>
         </div>
       </div>

@@ -2,6 +2,7 @@
 import type { Shop } from '@/types';
 import type { Dictionary } from '@/types/dictionary';
 import { AnimatePresence,motion } from 'framer-motion';
+import { MapPin, Store } from 'lucide-react';
 import { useState } from 'react';
 import { Product } from './ProductCard';
 import ShopReviews from './ShopReviews';
@@ -31,19 +32,19 @@ export default function ShopTabs({ shop, products, dict, lang, reviewsInitiallyO
   return (
     <div className="w-full">
       {/* Section Tabs */}
-      <div className="mb-6 flex flex-wrap items-center gap-x-4 border-b border-gray-200 sm:gap-x-8">
+      <div className="mb-4 grid grid-cols-3 gap-1 rounded-2xl border border-slate-200 bg-white p-1">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             aria-pressed={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id as 'overview' | 'products' | 'reviews')}
-            className={`pb-4 px-2 transition-colors relative ${
+            className={`min-h-11 rounded-xl px-1 transition-colors ${
               activeTab === tab.id 
-                ? 'text-[#1a365d] font-extrabold border-b-4 border-[#1a365d]' 
-                : 'text-slate-600 hover:text-gray-800 font-bold'
+                ? 'bg-primary text-white font-bold'
+                : 'text-slate-600 hover:bg-blue-50 font-bold'
             }`}
           >
-            <span className="text-base sm:text-xl">{tab.label}</span>
+            <span className="text-sm sm:text-base">{tab.label}</span>
           </button>
         ))}
       </div>
@@ -58,20 +59,23 @@ export default function ShopTabs({ shop, products, dict, lang, reviewsInitiallyO
           transition={{ duration: 0.2 }}
         >
           {activeTab === 'overview' && (
-            <div className={`bg-white rounded-3xl p-8 border border-gray-100 shadow-sm ${isAr ? 'text-right' : 'text-left'}`}>
-              <h3 className="text-2xl font-bold text-[#1a365d] mb-4">
-                {isAr ? 'عن المحل' : 'About the Shop'}
-              </h3>
-              <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                {shop.description}
-              </p>
-              
-              <h3 className="text-xl font-bold text-[#1a365d] mb-4">
-                {isAr ? 'الموقع الجغرافي' : 'Location'}
-              </h3>
-              <p className="text-gray-700 text-lg">
-                {shop.address || shop.area || (isAr ? 'لم يحدد المتجر موقعه' : 'Location not provided')}
-              </p>
+            <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="mb-2 flex items-center gap-2 text-lg font-bold text-primary">
+                  <Store size={19} aria-hidden/>{isAr ? 'عن المتجر' : 'About the shop'}
+                </h2>
+                <p className="whitespace-pre-line leading-7 text-slate-700">
+                  {shop.description?.trim() || (isAr ? 'لم يضف المتجر وصفًا بعد.' : 'No description yet.')}
+                </p>
+              </section>
+              <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h2 className="mb-2 flex items-center gap-2 text-lg font-bold text-primary">
+                  <MapPin size={19} aria-hidden/>{isAr ? 'الموقع الجغرافي' : 'Location'}
+                </h2>
+                <p className="leading-7 text-slate-700">
+                  {shop.address || shop.area || (isAr ? 'لم يحدد المتجر موقعه' : 'Location not provided')}
+                </p>
+              </section>
             </div>
           )}
 

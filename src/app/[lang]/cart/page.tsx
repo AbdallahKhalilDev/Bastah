@@ -18,7 +18,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
   const { items, cartChangedOnReload, removeItem, updateQuantity, getTotalPrice, isLoading, error, clearCart } = useCartStore();
 
 
-  if (!mounted) return <div className="min-h-screen bg-[#f8fafc] pt-20" />;
+  if (!mounted) return <div className="min-h-screen pt-20" />;
 
   const subtotal = getTotalPrice();
   const groups = new Map<string, typeof items>();
@@ -30,7 +30,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
   }
 
   return (
-    <div className="bg-[#f8fafc] min-h-screen pt-12 pb-20">
+    <div className="min-h-screen pt-12 pb-20">
       <div className="container mx-auto px-4 md:px-8">
         
         <div className="flex items-center gap-3 mb-8">

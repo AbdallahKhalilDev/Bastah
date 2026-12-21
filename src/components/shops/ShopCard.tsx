@@ -1,75 +1,48 @@
-'use client';
-import {productImageSrc} from '@/lib/product-images';
-import { Shop } from '@/types';
+import type { Shop } from '@/types';
 import type { Dictionary } from '@/types/dictionary';
-import { motion } from 'framer-motion';
-import { CheckCircle2,MapPin } from 'lucide-react';
+import { productImageSrc } from '@/lib/product-images';
+import { ArrowRight, BadgeCheck, MapPin, Star, Store } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
-export default function ShopCard({ shop, dict, lang }: { shop: Shop; dict: Dictionary; lang: string }) {
-  const isAr = lang === 'ar';
-
+export default function ShopCard({shop, dict, lang}: {shop: Shop; dict: Dictionary; lang: string}) {
+  const ar = lang === 'ar';
+  const category = typeof shop.category === 'object' && shop.category;
   return (
-    <motion.div
-      variants={{
-        hidden: { opacity: 0, y: 30 },
-        show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 24 } }
-      }}
-      className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col h-full group"
-    >
-      <Link href={`/${lang}/shops/${shop._id}`} className="flex flex-col h-full cursor-pointer">
-      {/* Cover Image & Rating */}
-      <div className="relative h-48 overflow-hidden bg-gray-100">
-        {shop.logoUrl ? <Image 
-          unoptimized src={productImageSrc({imageUrl:shop.logoUrl})}
-          alt={shop.name} 
-          fill
-          className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-          sizes="(max-width: 768px) 100vw, 33vw"
-        /> : <span aria-hidden className="grid h-full place-items-center bg-[#eaf1f8] text-5xl font-bold text-primary">{shop.name.charAt(0)}</span>}
-        {/* Rating Badge - Always top left based on design */}
-        <div className="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-xl font-bold text-sm text-[#1a365d] shadow-sm flex items-center gap-1 z-10">
-          {shop.ratingCount ? shop.ratingAvg?.toFixed(1) : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')} <span className="text-[#eab308] text-base leading-none">★</span>
+    <article className="h-full">
+      <Link href={`/${lang}/shops/${shop._id}`} className="group flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-slate-200 bg-white text-primary shadow-sm transition duration-300 hover:border-blue-200 hover:shadow-lg motion-safe:hover:-translate-y-1">
+        <div className="relative flex h-24 items-start justify-end bg-linear-to-br from-[#102d52] via-[#174b83] to-[#3688bf] p-4">
+          <svg aria-hidden="true" viewBox="0 0 440 96" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full ltr:-scale-x-100">
+            <path d="M0 68C125 112 220 4 330 32S411 76 440 68V96H0Z" fill="#93ceff" fillOpacity=".15"/>
+            <path d="M0 88C122 20 191 121 315 60S409 14 440 8V96H0Z" fill="#d9efff" fillOpacity=".13"/>
+            <path d="M0 78C140 24 215 115 338 47Q399 12 440 20" fill="none" stroke="#d9efff" strokeOpacity=".36"/>
+          </svg>
+          <span className="relative flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold">
+            <Star size={14} className="fill-amber-400 text-amber-500" aria-hidden/>
+            {shop.ratingCount ? <bdi>{shop.ratingAvg?.toFixed(1)} ({shop.ratingCount})</bdi> : (ar ? 'لم يُقيّم بعد' : 'Not yet rated')}
+          </span>
+          <span className="absolute start-5 -bottom-6 grid size-20 place-items-center overflow-hidden rounded-2xl border-4 border-white bg-slate-50 text-3xl font-extrabold shadow-md" aria-hidden>
+            {shop.logoUrl ? <Image unoptimized src={productImageSrc({imageUrl:shop.logoUrl})} alt="" fill className="object-contain"/> : shop.name.trim().charAt(0)}
+          </span>
         </div>
-        
-        {shop.isVerified && (
-          <div className={`absolute top-4 ${isAr ? 'right-4' : 'right-4'} bg-green-500 text-white p-1.5 rounded-full shadow-sm z-10`} title={isAr ? 'متجر موثق' : 'Verified Shop'}>
-            <CheckCircle2 className="w-4 h-4" />
+        <div className="flex flex-1 flex-col px-5 pb-4 pt-10">
+          <h3 className="flex items-center gap-2 text-xl font-extrabold">
+            <bdi>{shop.name}</bdi>
+            {shop.isVerified && <BadgeCheck className="shrink-0 text-emerald-700" size={20} aria-label={ar ? 'متجر موثق' : 'Verified shop'}/>}
+          </h3>
+          <div className="mt-2 flex flex-wrap gap-3 text-sm text-slate-600">
+            {shop.area && <span className="inline-flex items-center gap-1"><MapPin size={15} aria-hidden/>{shop.area}</span>}
+            {category && <span className="inline-flex items-center gap-1"><Store size={15} aria-hidden/>{ar ? category.nameAr || category.name : category.name}</span>}
           </div>
-        )}
-      </div>
-
-      {/* Content */}
-      <div className="p-6 flex flex-col flex-1 relative z-20">
-        <div className={`flex flex-col gap-2 mb-4 ${isAr ? 'text-right' : 'text-left'}`}>
-           <h3 className="font-extrabold text-xl text-[#1a365d] mb-1">{shop.name}</h3>
-           <p className="text-sm text-gray-500 line-clamp-2 leading-relaxed">{shop.description || (isAr ? 'لا يوجد وصف متاح' : 'No description available')}</p>
-        </div>
-
-        {/* Tags / Info */}
-        <div className={`flex flex-wrap gap-2 mb-6 ${isAr ? 'justify-end' : 'justify-start'}`}>
-          {shop.area && (
-            <span className="flex items-center gap-1 bg-[#f0f4f8] text-[#4a5568] text-xs font-bold px-3 py-1.5 rounded-full border border-gray-100">
-              <MapPin className="w-3 h-3" />
-              {shop.area}
+          {shop.description && <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-600">{shop.description}</p>}
+          <div className="mt-auto pt-5">
+            <span className="flex items-center justify-between border-t border-slate-100 pt-3 font-bold">
+              {dict.shopsPage?.visitShop || (ar ? 'زيارة المتجر' : 'Visit shop')}
+              <span className="grid size-9 place-items-center rounded-xl bg-amber-100 transition-colors group-hover:bg-[#ffb527]"><ArrowRight className="rtl:rotate-180" size={18}/></span>
             </span>
-          )}
-          {typeof shop.category === 'object' && shop.category !== null && (
-             <span className="bg-[#e1eaf5] text-[#2b4c7e] text-xs font-bold px-3 py-1.5 rounded-full">
-               {isAr ? shop.category.nameAr : shop.category.name}
-             </span>
-          )}
-        </div>
-
-        {/* Visit Button */}
-        <div className="mt-auto pt-4 border-t border-gray-50">
-          <div className="w-full bg-[#2b4c7e] text-center text-white font-bold py-3.5 rounded-xl group-hover:bg-[#1a365d] transition-colors shadow-sm">
-            {dict?.shopsPage?.visitShop || (isAr ? 'زيارة المتجر' : 'Visit Shop')}
           </div>
         </div>
-      </div>
       </Link>
-    </motion.div>
+    </article>
   );
 }

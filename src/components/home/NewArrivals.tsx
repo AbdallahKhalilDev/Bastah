@@ -44,7 +44,7 @@ export default function NewArrivals({ dict, lang }: { dict: Dictionary, lang: st
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-[#f8fafc] py-16 mt-12">
+    <section className="py-9 mt-4">
       <div className="container mx-auto px-4 md:px-8">
         <div className="flex flex-col items-center text-center mb-10">
           <div className="w-16 h-16 bg-[#e1eaf5] text-[#1a365d] rounded-full flex items-center justify-center mb-4">
@@ -59,7 +59,7 @@ export default function NewArrivals({ dict, lang }: { dict: Dictionary, lang: st
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
         >
           {products.map((product) => (
             <motion.div variants={itemVariants} key={product._id}>
