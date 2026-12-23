@@ -90,11 +90,9 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                     {categories.length > 0 && <label className="text-sm font-medium">{ar ? 'التصنيف (اختياري)' : 'Category (optional)'}<select name="category" className={input}><option value="">{ar ? 'بدون تصنيف' : 'No category'}</option>{categories.map(category => <option key={category._id} value={category._id}>{ar ? category.nameAr : category.name}</option>)}</select></label>}
                     <label className="text-sm font-medium sm:col-span-2">{ar ? 'وصف المتجر (اختياري)' : 'Shop description (optional)'}<textarea name="description" rows={3} maxLength={1000} className={input}/></label>
                 </fieldset>
+                <DeliveryZonesInput ar={ar} disabled={pending}/>
                 {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-                <div className="flex flex-col items-center gap-4 border-t border-slate-100 pt-5 sm:flex-row">
-                    <DeliveryZonesInput ar={ar}/>
-                    <button disabled={pending} className="w-full rounded-xl bg-[#1a365d] px-5 py-3 text-sm font-bold text-white transition-colors hover:bg-[#254b77] sm:w-auto">{pending ? (ar ? 'جارٍ إنشاء الحساب…' : 'Creating account…') : (ar ? 'إنشاء الحساب والمتجر' : 'Create account and shop')}</button>
-                </div>
+                <button type="submit" disabled={pending} className="min-h-12 w-full rounded-xl bg-[#1a365d] px-5 py-3 text-base font-bold text-white transition-colors hover:bg-[#254b77]">{pending ? (ar ? 'جارٍ إنشاء الحساب…' : 'Creating account…') : (ar ? 'إنشاء الحساب والمتجر' : 'Create account and shop')}</button>
             </form>
             </div>
         </div>

@@ -1,56 +1,52 @@
-'use client';
 import type { Dictionary } from '@/types/dictionary';
-import { Banknote } from 'lucide-react';
+import { Banknote, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 
-export default function Footer({ dict, lang }: { dict: Dictionary, lang?: string }) {
-  const isAr = lang === 'ar' || !lang;
+export default function Footer({ dict, lang = 'ar' }: { dict: Dictionary; lang?: string }) {
+  const ar = lang === 'ar';
+  const { description, quickLinks, legal, copyright } = dict.footer;
+  const groups = [
+    { title: quickLinks.title, links: [
+      ['support', quickLinks.about],
+      ['support?tab=contact', quickLinks.contact],
+      ['shops', quickLinks.stores],
+      ['offers', quickLinks.offers],
+    ] },
+    { title: ar ? 'الدعم والسياسات' : 'Help & policies', links: [
+      ['support?tab=policies#privacy', legal.privacy],
+      ['support?tab=policies#terms', legal.terms],
+      ['support', legal.help],
+      ['support?tab=faq', legal.faq],
+    ] },
+  ];
 
   return (
-    <footer className="bg-white border-t border-gray-100 pt-16 pb-8 mt-auto">
-      <div className="container mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 lg:gap-8 mb-12">
-
-          <div className="flex flex-col">
-            <h2 className="text-2xl font-extrabold text-[#1a365d] mb-4">
-              {isAr ? 'بسطة' : 'Bastah'}
-            </h2>
-            <p className="text-gray-500 text-sm leading-relaxed mb-6">
-              {dict?.footer?.description}
+    <footer className="mt-auto border-t border-slate-200 bg-white text-primary">
+      <div className="mx-auto max-w-7xl px-4 sm:px-8">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-6 py-7 sm:gap-8 md:grid-cols-[1.6fr_1fr_1fr] md:py-10">
+          <div className="col-span-full md:col-span-1">
+            <Link href={'/' + lang} className="inline-flex items-center gap-2 text-2xl font-extrabold">
+              <ShoppingBag className="size-6 text-green-600" aria-hidden="true"/>
+              {ar ? 'بسطة' : 'Bastah'}
+            </Link>
+            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">{description}</p>
+            <p className="mt-4 flex items-center gap-2 text-sm font-medium">
+              <Banknote size={19} className="shrink-0 text-green-700" aria-hidden="true"/>
+              {ar ? 'الدفع نقدًا عند الاستلام' : 'Cash on delivery only'}
             </p>
           </div>
-
-          <div>
-            <h3 className="text-[#1a365d] font-bold mb-6">{dict?.footer?.quickLinks?.title}</h3>
-            <ul className="flex flex-col gap-3 text-sm text-gray-500">
-              <li><Link href={`/${lang}/support`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.quickLinks?.about}</Link></li>
-              <li><Link href={`/${lang}/support?tab=contact`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.quickLinks?.contact}</Link></li>
-              <li><Link href={`/${lang}/shops`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.quickLinks?.stores}</Link></li>
-              <li><Link href={`/${lang}/offers`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.quickLinks?.offers}</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-[#1a365d] font-bold mb-6">{dict?.footer?.legal?.title}</h3>
-            <ul className="flex flex-col gap-3 text-sm text-gray-500">
-              <li><Link href={`/${lang}/support?tab=policies#privacy`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.legal?.privacy}</Link></li>
-              <li><Link href={`/${lang}/support?tab=policies#terms`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.legal?.terms}</Link></li>
-              <li><Link href={`/${lang}/support`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.legal?.help}</Link></li>
-              <li><Link href={`/${lang}/support?tab=faq`} className="hover:text-[#1a365d] hover:translate-x-1 transition-all inline-block">{dict?.footer?.legal?.faq}</Link></li>
-            </ul>
-          </div>
-
-
-
+          {groups.map(({title, links}) => (
+            <section key={title}>
+              <h3 className="mb-2 flex min-h-10 items-center text-sm font-extrabold sm:text-base">{title}</h3>
+              <ul className="text-sm text-slate-600">
+                {links.map(([path, label]) => <li key={path}>
+                  <Link href={'/' + lang + '/' + path} className="inline-flex min-h-10 items-center py-1 hover:text-primary hover:underline">{label}</Link>
+                </li>)}
+              </ul>
+            </section>
+          ))}
         </div>
-
-        <div className="border-t border-gray-100 pt-6 flex flex-col md:flex-row items-center justify-between text-sm text-gray-500 gap-4">
-          <p>{dict?.footer?.copyright}</p>
-          <div className="flex items-center gap-2 text-gray-400 text-sm">
-            <Banknote className="w-5 h-5" />
-            <span>{isAr ? 'الدفع نقداً عند الاستلام' : 'Cash on delivery only'}</span>
-          </div>
-        </div>
+        <p className="flex min-h-24 items-center border-t border-slate-200 pe-20 text-xs leading-5 text-slate-500 sm:text-sm">{copyright}</p>
       </div>
     </footer>
   );

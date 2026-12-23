@@ -107,10 +107,10 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
 
         {/* TABS SWITCHER - Apple-Style Sliding Segmented Pill */}
         <div className="flex justify-center mb-12">
-          <div className="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-[0_4px_20px_rgba(26,54,93,0.06)] border border-gray-100 flex items-center gap-1.5 w-full max-w-lg relative">
+          <div className="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-[0_4px_20px_rgba(26,54,93,0.06)] border border-gray-100 grid grid-cols-3 gap-1.5 w-full max-w-lg relative">
             <button
               onClick={() => setActiveTab('contact')}
-              className={`relative z-10 flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
+              className={`relative z-10 min-w-0 px-1 py-3 sm:px-4 rounded-xl font-bold text-xs min-[380px]:text-sm transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 ${
                 activeTab === 'contact' ? 'text-white' : 'text-gray-500 hover:text-[#1a365d]'
               }`}
             >
@@ -127,7 +127,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
 
             <button
               onClick={() => setActiveTab('faq')}
-              className={`relative z-10 flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
+              className={`relative z-10 min-w-0 px-1 py-3 sm:px-4 rounded-xl font-bold text-xs min-[380px]:text-sm transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 ${
                 activeTab === 'faq' ? 'text-white' : 'text-gray-500 hover:text-[#1a365d]'
               }`}
             >
@@ -144,7 +144,7 @@ export default function SupportView({ dict, lang, initialTab = 'contact' }: Supp
 
             <button
               onClick={() => setActiveTab('policies')}
-              className={`relative z-10 flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
+              className={`relative z-10 min-w-0 px-1 py-3 sm:px-4 rounded-xl font-bold text-xs min-[380px]:text-sm transition-colors flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 ${
                 activeTab === 'policies' ? 'text-white' : 'text-gray-500 hover:text-[#1a365d]'
               }`}
             >

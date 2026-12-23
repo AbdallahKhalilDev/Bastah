@@ -22,6 +22,9 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Bastah | بسطة",
+  icons: {
+    icon: { url: "/bastah.svg", type: "image/svg+xml", sizes: "any" },
+  },
   description: "تجارة بسيطة للجميع. نربطك بأفضل المتاجر المحلية.",
 };
 

@@ -59,10 +59,10 @@ function ProfileContent({lang}:{lang:string}) {
           {isAr ? 'حسابي الشخصي' : 'My Account'}
         </h1>
 
-        <div className="flex flex-col lg:flex-row gap-5 xl:gap-8">
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] xl:gap-8">
           
           {/* Sidebar */}
-          <div className="w-full lg:w-80 shrink-0 space-y-6">
+          <div className="min-w-0 space-y-6">
             
             {/* User Card */}
             <motion.div 
@@ -111,7 +111,7 @@ function ProfileContent({lang}:{lang:string}) {
           </div>
 
           {/* Main Content */}
-          <div className="flex-1 space-y-8">
+          <div className="min-w-0 space-y-8">
             
             {/* Personal Information */}
             <motion.div 
@@ -181,25 +181,25 @@ function ProfileContent({lang}:{lang:string}) {
                 ) : ordersError ? null : orders.length === 0 ? (
                   <div className="text-center p-8 text-gray-500 font-bold">{isAr ? 'لا توجد طلبات سابقة' : 'No previous orders'}</div>
                 ) : orders.map((order) => (
-                  <Link key={order._id} href={`/${lang}/orders?id=${order._id}`} className="block">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between p-5 rounded-2xl border border-gray-100 hover:border-[#1a365d]/20 hover:shadow-md transition-all gap-4 group">
+                  <Link key={order._id} href={`/${lang}/orders?id=${order._id}`} className="@container block">
+                    <div className="flex flex-col @min-[36rem]:flex-row @min-[36rem]:items-center justify-between p-3 sm:p-5 rounded-2xl border border-gray-100 hover:border-[#1a365d]/20 hover:shadow-md transition-colors gap-4 group">
                     
-                    <div className="flex items-center gap-5">
+                    <div className="flex items-center gap-3 sm:gap-5">
                       <div className="w-14 h-14 bg-[#f8fafc] rounded-xl flex items-center justify-center shrink-0 border border-gray-100 group-hover:bg-blue-50 transition-colors">
                         <Package className="w-7 h-7 text-gray-400 group-hover:text-[#1a365d] transition-colors" />
                       </div>
                       <div>
                         <h4 className="font-black text-gray-800 text-lg mb-1">{order._id.slice(-8)}</h4>
-                        <div className="flex items-center gap-3 text-sm text-gray-500 font-medium">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-500 font-medium">
                           <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {new Date(order.createdAt).toLocaleDateString(isAr ? 'ar-EG' : 'en-US')}</span>
-                          <span>•</span>
+                          <span className="hidden @min-[22rem]:inline">•</span>
                           <span>{order.items.reduce((sum, item) => sum + item.quantity, 0)} {isAr ? 'منتجات' : 'items'}</span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between md:justify-end flex-wrap gap-3 lg:gap-8 border-t md:border-t-0 pt-4 md:pt-0 border-gray-100 mt-2 md:mt-0">
-                      <div className="text-left md:text-right">
+                    <div className="flex items-center justify-between @min-[36rem]:justify-end flex-wrap gap-3 border-t @min-[36rem]:border-t-0 pt-4 @min-[36rem]:pt-0 border-gray-100">
+                      <div className="text-start">
                         <p className="text-sm font-bold text-gray-400 uppercase tracking-wider mb-1">{isAr ? 'الإجمالي' : 'Total'}</p>
                         <p className="font-black text-[#1a365d] text-xl">{order.total} ₪</p>
                       </div>

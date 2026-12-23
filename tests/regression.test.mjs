@@ -59,6 +59,35 @@ test('shared login accepts customers and admins while seller login stays separat
   assert.equal(store.getState().token,allowed?'A':null);
  }
 });
+test('shared form handles wrong_portal once and requires an admin response',async()=>{
+ for(const role of ['admin','customer','seller']){
+  const t=transport(),store=runtime({axios:t.axios}).load('src/store/useAuthStore.ts').useAuthStore;
+  const credentials={email:'test@example.org',password:'test'};
+  const pending=store.getState().login(credentials);
+  t.requests[0].reject({isAxiosError:true,response:{status:403,data:{code:'wrong_portal'}}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(t.requests.map(r=>r.url),['/auth/login','/auth/admin/login']);
+  assert.equal(t.requests[1].body,credentials);
+  t.requests[1].resolve({data:{token:'A',user:{role}}});
+  if(role==='admin')assert.equal(await pending,'admin');
+  else await assert.rejects(pending,/Invalid login response/);
+  assert.equal(store.getState().isAuthenticated,role==='admin');
+ }
+});
+test('no admin retry on login failure, throttling, seller sign-in or logout',async()=>{
+ for(const [status,code,portal,logout] of [
+  [401,'invalid_credentials'],[429,'wrong_portal'],[503,'wrong_portal'],
+  [403,'wrong_portal','seller'],[403,'wrong_portal','customer',true]
+ ]){
+  const t=transport(),store=runtime({axios:t.axios}).load('src/store/useAuthStore.ts').useAuthStore;
+  const pending=store.getState().login({email:'test@example.org',password:'test'},portal);
+  if(logout)store.getState().logout();
+  t.requests[0].reject({isAxiosError:true,response:{status,data:{code}}});
+  await assert.rejects(pending);
+  assert.equal(t.requests.length,1);
+  assert.equal(store.getState().token,null);
+ }
+});
 test('login rejects a token without a user',async()=>{
  const t=transport(),store=runtime({axios:t.axios}).load('src/store/useAuthStore.ts').useAuthStore;
  const pending=store.getState().login({email:'test@example.com',password:'password'});t.requests[0].resolve({data:{token:'A'}});await assert.rejects(pending,/Invalid login response/);assert.equal(store.getState().isAuthenticated,false);

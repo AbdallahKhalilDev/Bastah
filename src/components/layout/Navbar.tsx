@@ -1,4 +1,5 @@
 'use client';
+import MobileNavigation from './MobileNavigation';
 import ShopAvatar from '@/components/shops/ShopAvatar';
 import { useMounted } from '@/hooks/useMounted';
 import { getCategories,searchMarketplace, type SearchCounts } from '@/lib/api';
@@ -451,19 +452,12 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         </div>
       </div>
 
-      <div className="lg:hidden border-t px-4 py-2 space-y-2">
-        <form onSubmit={handleSearch} className="flex gap-2">
-          <input aria-label={lang === 'ar' ? 'بحث المنتجات' : 'Search products'} value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setLiveSuggestions([]);}} className="min-w-0 flex-1 rounded-xl bg-slate-100 p-3" placeholder={dict.common.searchPlaceholder}/>
-          <button type="submit" className="rounded-xl bg-[#1a365d] text-white px-4">{lang==='ar'?'بحث' : 'Search'}</button>
+      <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 lg:hidden">
+        <MobileNavigation lang={lang}/>
+        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
+          <input aria-label={lang === 'ar' ? 'بحث المنتجات' : 'Search products'} value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setLiveSuggestions([]);}} className="min-w-0 flex-1 rounded-xl bg-slate-100 p-3" placeholder={lang === 'ar' ? 'بحث المنتجات' : 'Find items'}/>
+          <button type="submit" className="rounded-xl bg-primary px-4 text-white">{lang==='ar'?'بحث':'Search'}</button>
         </form>
-        <nav aria-label={lang==='ar'?'التنقل الرئيسي' : 'Main navigation'} className="flex gap-4 whitespace-nowrap overflow-x-auto py-1 text-sm font-bold">
-          <Link href={`/${lang}/products`}>{lang==='ar'?'المنتجات' : 'Products'}</Link>
-          <Link href={`/${lang}/shops`}>{lang==='ar'?'المتاجر' : 'Shops'}</Link>
-          <Link href={`/${lang}/${isAuthenticated ? user?.role === 'seller' ? 'seller/profile' : user?.role === 'customer' ? 'profile' : 'admin/dashboard' : 'auth'}`}>{lang==='ar'?'حسابي' : 'Account'}</Link>
-          {!isAuthenticated && <Link href={`/${lang}/seller/login`}>{lang === 'ar' ? 'دخول التاجر' : 'Seller sign-in'}</Link>}
-          <Link href={`/${lang}/orders`}>{lang==='ar'?'طلباتي' : 'Orders'}</Link>
-          <Link href={`/${lang}/support`}>{lang==='ar'?'الدعم' : 'Support'}</Link>
-        </nav>
       </div>
       {/* Bottom Nav (Categories) */}
       <div className="bg-[#f8fafc] border-t border-gray-100 hidden lg:block">

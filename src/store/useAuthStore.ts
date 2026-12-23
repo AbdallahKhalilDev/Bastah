@@ -50,14 +50,21 @@ export const useAuthStore = create<AuthState>()(persist((set, get) => ({
         const attempt = ++generation;
         set({ token: null, user: null, isAuthenticated: false, isLoading: true, error: null });
         try {
-            const { data } = await auth.post<{
-                token: string;
-                user: User;
-            }>(portal === 'seller' ? '/auth/seller/login' : '/auth/login', credentials);
+            const signIn = (path: string) => auth.post<{ token: string; user: User }>(path, credentials);
+            let adminPortal = false;
+            const { data } = await signIn(portal === 'seller' ? '/auth/seller/login' : '/auth/login').catch(error => {
+                // Some deployments still require the dedicated admin endpoint.
+                if (attempt !== generation || portal !== 'customer' || !axios.isAxiosError(error) ||
+                    error.response?.data?.code !== 'wrong_portal' || error.response.status === 429 ||
+                    error.response.status >= 500) throw error;
+                adminPortal = true;
+                return signIn('/auth/admin/login');
+            });
             if (attempt !== generation)
                 throw new Error('Session changed');
             const role = data.user?.role;
-            const allowed = portal === 'seller' ? role === 'seller' : role === 'customer' || role === 'admin';
+            const allowed = adminPortal ? role === 'admin'
+                : portal === 'seller' ? role === 'seller' : role === 'customer' || role === 'admin';
             if (!data.token || !allowed)
                 throw new Error('Invalid login response');
             set({ token: data.token, user: data.user, isAuthenticated: true, isLoading: false });

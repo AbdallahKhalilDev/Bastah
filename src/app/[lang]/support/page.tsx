@@ -28,5 +28,5 @@ export default async function SupportPage({
   const { tab } = await searchParams;
   const dict = await getDictionary(lang);
 
-  return <SupportView dict={dict} lang={lang} initialTab={tab} />;
+  return <SupportView key={tab} dict={dict} lang={lang} initialTab={tab} />;
 }
