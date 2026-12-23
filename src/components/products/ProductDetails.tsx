@@ -95,7 +95,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-6 pb-28 md:pb-12 animate-pulse">
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 pt-5 pb-10 md:pb-12 animate-pulse">
         <div className="h-4 bg-gray-200 rounded w-1/3 mb-8"></div>
         <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] gap-5 lg:gap-7">
           <div className="aspect-square bg-gray-200 rounded-2xl w-full max-w-[400px] md:max-w-none mx-auto"></div>
@@ -138,10 +138,10 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
         <span className="text-[#1a365d] font-medium truncate min-w-0">{isAr ? product.nameAr : product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] items-center gap-6 lg:gap-10 mb-7">
+      <div className="mb-7 items-center gap-6 md:grid md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-10">
         {/* Product Images */}
         <div className="flex flex-col gap-4">
-          <div className="relative aspect-square w-full max-w-[400px] md:max-w-none mx-auto rounded-2xl overflow-hidden bg-[#f0f3f7]">
+          <div className="relative aspect-square w-full max-w-[min(400px,65svh)] md:max-w-none mx-auto rounded-2xl overflow-hidden max-md:mb-5 bg-[#f0f3f7]">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -156,7 +156,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                 priority
               />
             </motion.div>
-            <button aria-label={isAr ? 'المفضلة' : 'Wishlist'} aria-pressed={mounted && wishlisted} onClick={()=>toggleWishlist(product)} className={`absolute top-4 ${isAr ? 'left-4' : 'right-4'} bg-white/90 backdrop-blur-md p-2 rounded-full cursor-pointer hover:bg-white transition hover:text-red-500 shadow-sm`}>
+            <button aria-label={isAr ? 'المفضلة' : 'Wishlist'} aria-pressed={mounted && wishlisted} onClick={()=>toggleWishlist(product)} className={`absolute top-4 ${isAr ? 'left-4' : 'right-4'} bg-white/90 backdrop-blur-md p-3 rounded-full cursor-pointer hover:bg-white transition hover:text-red-500 shadow-sm`}>
               <Heart className={mounted && wishlisted ? "w-5 h-5 fill-red-500 text-red-500" : "w-5 h-5 text-gray-400"} />
             </button>
           </div>
@@ -165,12 +165,12 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
         </div>
 
         {/* Product Info */}
-        <div className="flex flex-col">
+        <div className="contents md:flex md:flex-col">
           <div className="mb-4">
             <span className="inline-block text-[#8a713a] font-medium text-xs mb-2">
               {product.category && typeof product.category === 'object' ? (isAr ? product.category.nameAr : product.category.name) : ''}
             </span>
-            <h1 className="text-3xl lg:text-4xl font-bold text-[#1a365d] mb-4 leading-snug">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1a365d] mb-4 leading-snug">
               {isAr ? product.nameAr : product.name}
             </h1>
             
@@ -187,7 +187,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
               <span className="text-2xl lg:text-3xl font-bold tabular-nums text-[#1a365d]">
                 {bestListing ? `${bestListing.price} ${dict.common?.currency || 'ILS'}` : (isAr ? 'غير متوفر' : 'Unavailable')}
               </span>
-              {bestListing?.shop?.name && <span className="text-sm text-slate-600">{bestListing.shop.name}</span>}
+              {bestListing?.shop?.name && <span className="text-sm text-slate-600 [overflow-wrap:anywhere]">{bestListing.shop.name}</span>}
             </div>
           </div>
 
@@ -195,14 +195,15 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
             {isAr ? product.descriptionAr || product.description : product.description}
           </p>
 
-          {/* Actions */}
-          <div className="flex gap-2 mb-4">
+          {/* One purchase action. It leaves the viewport with the summary, before the shop list. */}
+          <div data-product-cart-bar className="mb-4 flex items-center gap-2">
+            {bestListing && <bdi className="max-w-[32%] text-sm font-bold tabular-nums text-primary [overflow-wrap:anywhere] md:hidden">{bestListing.price} {dict.common.currency}</bdi>}
             <motion.button 
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               disabled={!mounted || checkingAccount || !bestListing || (addingToCart && addingId === bestListing?._id)}
               onClick={() => bestListing && handleAddToCart(bestListing._id)}
-              className="flex-1 min-h-11 bg-[#1a365d] text-white py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#254b77] transition disabled:opacity-50"
+              className="min-w-0 flex-1 min-h-11 bg-[#1a365d] text-white py-2.5 px-2 sm:px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#254b77] transition disabled:opacity-50"
             >
               {addingToCart && addingId === bestListing?._id ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
@@ -258,16 +259,16 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
           <div className="bg-white border border-[#e1e8f0] rounded-xl overflow-hidden">
             <div className="grid grid-cols-1 divide-y divide-gray-100">
               {listings.map((listing: Listing) => (
-                <div id={'listing-' + listing._id} key={listing._id} className="scroll-mt-24 target:bg-blue-50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#f7f9fc] transition">
+                <div id={'listing-' + listing._id} key={listing._id} className="scroll-mt-4 target:bg-blue-50 p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#f7f9fc] transition">
                   <div className="flex items-center gap-4">
                     <div className="size-10 shrink-0 rounded-lg bg-[#f0f3f7] flex items-center justify-center font-bold text-gray-400">
                       {listing.shop && <ShopAvatar {...listing.shop}/>}
                     </div>
                     <div>
-                      <Link href={`/${lang}/shops/${listing.shop?._id}`} className="font-bold text-sm text-[#1a365d] hover:underline">
+                      <Link href={`/${lang}/shops/${listing.shop?._id}`} className="flex min-h-11 items-center font-bold text-sm text-[#1a365d] [overflow-wrap:anywhere] hover:underline">
                         {listing.shop?.name} {listing.shop?.isVerified && (isAr ? '· موثّق' : '· Verified')}
                       </Link>
-                      <div className="flex items-center gap-1 text-sm text-gray-500 mt-1">
+                      <div className="flex flex-wrap items-center gap-1 text-sm text-gray-500 mt-1">
                         <Star className="w-3.5 h-3.5 text-[#eab308] fill-[#eab308]" />
                         <span>{isAr ? 'تقييم المتجر' : 'Store rating'} · {listing.shop?.ratingCount ? listing.shop.ratingAvg : (isAr ? 'لم يُقيّم بعد' : 'Not yet rated')}</span>
                         <span className="mx-2">•</span>
@@ -276,8 +277,8 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                     </div>
                   </div>
                   
-                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 w-full sm:w-auto">
-                    <span className="text-xl font-bold tabular-nums text-[#1a365d]">
+                  <div className="grid w-full items-center gap-3 min-[375px]:grid-cols-[minmax(0,1fr)_auto] md:w-auto md:shrink-0">
+                    <span className="text-xl font-bold tabular-nums text-[#1a365d] [overflow-wrap:anywhere]">
                       {listing.price} {dict.common?.currency || 'ILS'}
                       {listing.priceConfirmedAt && <small className="block font-normal">{isAr ? 'تأكيد السعر' : 'Price checked'} · {new Date(listing.priceConfirmedAt).toLocaleDateString(lang,{timeZone:'Asia/Gaza'})}</small>}
                     </span>
@@ -286,7 +287,7 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
                       whileTap={{ scale: 0.95 }}
                       disabled={!mounted || checkingAccount || !listing.inStock || (addingToCart && addingId === listing._id)}
                       onClick={() => handleAddToCart(listing._id)}
-                      className="min-h-10 px-4 py-2 text-sm bg-white border border-[#1a365d] text-[#1a365d] font-bold rounded-lg hover:bg-[#1a365d] hover:text-white transition disabled:opacity-50 flex items-center gap-2"
+                      className="min-h-11 justify-center px-3 py-2 text-sm bg-white border border-[#1a365d] text-[#1a365d] font-bold rounded-lg hover:bg-[#1a365d] hover:text-white transition disabled:opacity-50 flex items-center gap-2"
                     >
                       {addingToCart && addingId === listing._id && <Loader2 className="w-4 h-4 animate-spin" />}
                       {dict.product?.addToCart || 'Add to Cart'}
@@ -299,28 +300,6 @@ export default function ProductDetails({ dict, lang, productId, initialData, sel
         </div>
       )}
 
-      {/* Mobile Sticky Cart Bar */}
-      <div data-product-cart-bar className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex items-center justify-between gap-4 z-40 shadow-[0_-10px_20px_rgba(0,0,0,0.05)] pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="flex min-w-0 max-w-[45%] flex-col">
-          <span className="truncate text-xs text-gray-600 font-bold">{bestListing?.shop?.name || (isAr ? 'سعر المنتج' : 'Product price')}</span>
-          <span className="text-lg font-black text-[#1a365d]">
-            {bestListing ? `${bestListing.price} ${dict.common?.currency || 'ILS'}` : '-'}
-          </span>
-        </div>
-        <motion.button 
-          whileTap={{ scale: 0.95 }}
-          disabled={!bestListing || (addingToCart && addingId === bestListing?._id)}
-          onClick={() => bestListing && handleAddToCart(bestListing._id)}
-          className="flex-1 bg-[#1a365d] text-white py-3 px-6 rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-blue-900/20"
-        >
-          {addingToCart && addingId === bestListing?._id ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
-          ) : (
-            <ShoppingCart className="w-5 h-5" />
-          )}
-          {dict.product?.addToCart || 'Add to Cart'}
-        </motion.button>
-      </div>
     </div>
   );
 }

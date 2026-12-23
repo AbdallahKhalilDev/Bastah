@@ -30,7 +30,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
   }
 
   return (
-    <div className="min-h-screen pt-12 pb-20">
+    <div className="pt-6 pb-10 sm:pt-10 sm:pb-16">
       <div className="container mx-auto px-4 md:px-8">
         
         <div className="flex items-center gap-3 mb-8">
@@ -115,20 +115,20 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                         </div>
 
                         {/* Actions */}
-                        <div className="flex flex-col sm:items-end gap-4 w-full sm:w-auto">
+                        <div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-col sm:items-end">
                           <button 
                             disabled={isLoading} onClick={() => { void removeItem(listing._id).catch(()=>{}); }}
-                            className="text-gray-400 hover:text-red-500 transition-colors p-2 self-end sm:self-auto"
+                            className="grid size-11 place-items-center text-gray-500 hover:text-red-500 transition-colors"
                             title={isAr ? 'حذف' : 'Remove'}
                           >
                             <Trash2 className="w-5 h-5" />
                           </button>
                           
-                          <div className="flex items-center justify-between sm:justify-start gap-4 bg-gray-50 rounded-xl p-1 border border-gray-200">
+                          <div className="flex items-center justify-between sm:justify-start gap-2 bg-gray-50 rounded-xl p-1 border border-gray-200">
                             <button 
                               aria-label={isAr ? 'تقليل الكمية' : 'Decrease quantity'} onClick={() => { void updateQuantity(listing._id, item.quantity - 1).catch(()=>{}); }}
                               disabled={isLoading || item.quantity <= 1}
-                              className="w-8 h-8 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm disabled:opacity-50 hover:bg-gray-100 transition-colors"
+                              className="size-11 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm disabled:opacity-50 hover:bg-gray-100 transition-colors"
                             >
                               <Minus className="w-4 h-4" />
                             </button>
@@ -137,7 +137,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
                             </span>
                             <button 
                               aria-label={isAr ? 'زيادة الكمية' : 'Increase quantity'} disabled={isLoading} onClick={() => { void updateQuantity(listing._id, item.quantity + 1).catch(()=>{}); }}
-                              className="w-8 h-8 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm hover:bg-gray-100 transition-colors"
+                              className="size-11 flex items-center justify-center rounded-lg bg-white text-gray-600 shadow-sm hover:bg-gray-100 transition-colors"
                             >
                               <Plus className="w-4 h-4" />
                             </button>
@@ -152,7 +152,7 @@ export default function CartPage({ params }: { params: Promise<{ lang: string }>
 
             {/* Order Summary */}
             <div className="lg:w-[320px] xl:w-[380px]">
-              <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 lg:sticky lg:top-40">
+              <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 cart-summary lg:sticky lg:top-40">
                 <h3 className="text-xl font-bold text-gray-800 mb-6 pb-4 border-b border-gray-100">
                   {isAr ? 'ملخص الطلب' : 'Order Summary'}
                 </h3>

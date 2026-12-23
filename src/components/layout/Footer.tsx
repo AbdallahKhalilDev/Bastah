@@ -46,7 +46,7 @@ export default function Footer({ dict, lang = 'ar' }: { dict: Dictionary; lang?:
             </section>
           ))}
         </div>
-        <p className="flex min-h-24 items-center border-t border-slate-200 pe-20 text-xs leading-5 text-slate-500 sm:text-sm">{copyright}</p>
+        <p className="flex min-h-16 items-center border-t border-slate-200 py-4 text-xs leading-5 text-slate-500 sm:text-sm">{copyright}</p>
       </div>
     </footer>
   );

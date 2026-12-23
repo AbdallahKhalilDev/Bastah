@@ -6,7 +6,6 @@ import { useAuthStore } from '@/store/useAuthStore';
 import type { Dictionary } from '@/types/dictionary';
 import Navbar from './Navbar';
 import Footer from './Footer';
-import FloatingButton from './FloatingButton';
 
 export default function MarketplaceFrame({ lang, dict, children }: {
   lang: string; dict: Dictionary; children: ReactNode;
@@ -22,6 +21,5 @@ export default function MarketplaceFrame({ lang, dict, children }: {
     <Navbar dict={dict} lang={lang} />
     <main className="marketplace-background flex-1">{children}</main>
     <Footer dict={dict} lang={lang} />
-    <FloatingButton dict={dict} lang={lang} />
   </>;
 }

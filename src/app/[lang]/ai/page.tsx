@@ -93,12 +93,12 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
   };
 
   return (
-    <div className="min-h-screen pt-8 pb-8 flex flex-col h-[calc(100vh-64px)] lg:h-[calc(100vh-80px)]">
+    <div className="flex h-[calc(100dvh-8rem)] min-h-[26rem] flex-col py-3 sm:py-5 lg:h-[calc(100dvh-10rem)]">
 
-      <div className="container mx-auto px-4 max-w-4xl flex-1 flex flex-col relative z-10 h-full">
+      <div className="container mx-auto px-4 max-w-4xl flex-1 flex min-h-0 flex-col relative z-10">
 
         {/* Header */}
-        <div className="bg-white rounded-t-3xl p-6 shadow-sm border border-gray-100 flex items-center justify-between shrink-0">
+        <div className="bg-white rounded-t-3xl p-3 sm:p-5 shadow-sm border border-gray-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="w-14 h-14 bg-gradient-to-br from-[#1a365d] to-[#2b4c7e] rounded-2xl flex items-center justify-center shadow-lg transform rotate-3">
@@ -122,8 +122,8 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
         </div>
 
         {/* Chat Area */}
-        <div className="flex-1 bg-[#f8fbff] border-x border-gray-100 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
-          <div className="space-y-6">
+        <div className="min-h-0 flex-1 bg-[#f8fbff] border-x border-gray-100 overflow-y-auto p-4 sm:p-6 custom-scrollbar">
+          <div className="space-y-6 [overflow-wrap:anywhere]">
             <AnimatePresence>
               {messages.map((msg) => (
                 <motion.div
@@ -179,10 +179,10 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
         </div>
 
         {/* Input Area */}
-        <div className="bg-white rounded-b-3xl p-4 sm:p-6 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] border border-gray-100 shrink-0">
+        <div className="bg-white rounded-b-3xl p-2 sm:p-4 shadow-[0_-10px_30px_rgba(0,0,0,0.02)] border border-gray-100 shrink-0">
 
           {/* Quick Actions */}
-          <div className="flex gap-2 overflow-x-auto pb-4 no-scrollbar mb-2">
+          <div className="flex gap-2 overflow-x-auto pb-2 no-scrollbar">
             {quickActions.map((action, idx) => (
               <button
                 key={idx}
@@ -203,11 +203,11 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={2000} placeholder={isAr ? 'سؤال عام عن استخدام المنصة...' : 'Ask about using the platform...'}
-              className="flex-1 bg-transparent px-4 py-3 focus:outline-none text-gray-800"
+              aria-label={isAr ? "رسالتك للمساعد" : "Your message"} className="min-w-0 flex-1 bg-transparent px-2 py-2 focus:outline-none text-gray-800"
               disabled={isTyping}
             />
             <button
-              type="submit"
+              type="submit" aria-label={isAr ? "إرسال" : "Send"}
               disabled={!input.trim() || isTyping}
               className={`w-12 h-12 flex items-center justify-center rounded-xl transition-all shadow-md ${
                 !input.trim() || isTyping
@@ -219,7 +219,7 @@ export default function AIPage({ params }: { params: Promise<{ lang: string }> }
             </button>
           </form>
 
-          <p className="text-center text-xs text-gray-400 mt-4">
+          <p className="text-center text-xs text-slate-500 mt-2">
             {isAr ? 'بسطة AI قد يخطئ أحياناً، يرجى التأكد من المعلومات.' : 'Bastah AI can make mistakes. Consider verifying important info.'}
           </p>
         </div>

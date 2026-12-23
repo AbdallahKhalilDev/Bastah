@@ -1,4 +1,5 @@
 'use client';
+import FloatingButton from './FloatingButton';
 import MobileNavigation from './MobileNavigation';
 import ShopAvatar from '@/components/shops/ShopAvatar';
 import { useMounted } from '@/hooks/useMounted';
@@ -136,7 +137,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         />
       )}
 
-      <header className="w-full bg-white shadow-sm relative lg:sticky top-0 z-50">
+      <header className="w-full bg-white shadow-sm market-header relative top-0 z-50">
         {/* Top Header */}
         <div className="container mx-auto px-4 lg:px-8 py-3 lg:py-4 flex items-center justify-between gap-2 lg:gap-5">
           {/* Right side: Logo & Search */}
@@ -292,7 +293,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
             <Globe className="hidden min-[380px]:block w-3.5 h-3.5" />
             {lang === 'ar' ? 'English' : 'عربي'}
           </button>
-          
+
           <div className="hidden sm:flex items-center gap-4 text-sm font-medium">
             {mounted && isAuthenticated ? (
               <Link href={`/${lang}/${user?.role === 'seller' ? 'seller/profile' : user?.role === 'customer' ? 'profile' : 'admin/dashboard'}`} className="flex items-center gap-2 hover:bg-gray-50 px-3 py-1.5 rounded-full transition-colors border border-transparent hover:border-gray-200 cursor-pointer">
@@ -314,7 +315,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
               </>
             )}
           </div>
-          
+
           {/* Notifications Bell with Dropdown */}
           {mounted && isAuthenticated && user?.role !== "admin" && <div className="relative" ref={notifDropdownRef}>
             <button
@@ -452,28 +453,36 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-slate-100 px-4 py-2 lg:hidden">
-        <MobileNavigation lang={lang}/>
-        <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
-          <input aria-label={lang === 'ar' ? 'بحث المنتجات' : 'Search products'} value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setLiveSuggestions([]);}} className="min-w-0 flex-1 rounded-xl bg-slate-100 p-3" placeholder={lang === 'ar' ? 'بحث المنتجات' : 'Find items'}/>
-          <button type="submit" className="rounded-xl bg-primary px-4 text-white">{lang==='ar'?'بحث':'Search'}</button>
-        </form>
-      </div>
-      {/* Bottom Nav (Categories) */}
-      <div className="bg-[#f8fafc] border-t border-gray-100 hidden lg:block">
-        <div className="container mx-auto px-4 md:px-8 py-3 flex flex-wrap gap-3 items-center justify-between text-sm font-semibold">
-          <nav className="flex items-center gap-6 text-gray-600">
-            <Link href={`/${lang}`} className={getLinkClass(`/${lang}`)}>{dict.nav.home}</Link>
-            <Link href={`/${lang}/products`} className={getLinkClass(`/${lang}/products`)}>{lang === 'ar' ? 'المنتجات' : 'Products'}</Link>
-            <Link href={`/${lang}/shops`} className={getLinkClass(`/${lang}/shops`)}>{dict.nav.featuredStores}</Link>
-          </nav>
-          
-          <div className="flex items-center gap-4">
-            <div className="w-px h-5 bg-gray-300"></div>
-            <Link href={`/${lang}/seller/login`} className="text-[#846b2b] hover:text-[#a38024] font-bold flex items-center gap-2 group">
-              <span className="group-hover:-translate-y-0.5 transition-transform">{dict.nav.sellWithUs}</span>
-            </Link>
+      <div className="border-t border-slate-100 lg:bg-[#f8fafc]">
+        <div className="mx-auto flex items-center gap-2 px-4 py-2 lg:container lg:gap-5 lg:px-8">
+          <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+            <MobileNavigation lang={lang}/>
+            <form onSubmit={handleSearch} className="flex min-w-0 flex-1 gap-2">
+              <input aria-label={lang === 'ar' ? 'بحث المنتجات' : 'Search products'} value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setLiveSuggestions([]);}} className="min-w-0 flex-1 rounded-xl bg-slate-100 px-2 py-3 sm:px-3" placeholder={lang === 'ar' ? 'بحث المنتجات' : 'Find items'}/>
+              <button type="submit" aria-label={lang==='ar'?'بحث':'Search'} className="grid min-h-11 min-w-11 place-items-center rounded-xl bg-primary text-white sm:px-4">
+                <Search size={19} aria-hidden="true" className="sm:hidden"/>
+                <span className="hidden sm:inline">{lang==='ar'?'بحث':'Search'}</span>
+              </button>
+            </form>
           </div>
+          {/* Bottom Nav (Categories) */}
+          <div className="hidden flex-1 lg:block">
+            <div className="flex flex-wrap gap-3 items-center justify-between text-sm font-semibold">
+              <nav className="flex items-center gap-6 text-gray-600">
+                <Link href={`/${lang}`} className={getLinkClass(`/${lang}`)}>{dict.nav.home}</Link>
+                <Link href={`/${lang}/products`} className={getLinkClass(`/${lang}/products`)}>{lang === 'ar' ? 'المنتجات' : 'Products'}</Link>
+                <Link href={`/${lang}/shops`} className={getLinkClass(`/${lang}/shops`)}>{dict.nav.featuredStores}</Link>
+              </nav>
+
+              <div className="flex items-center gap-4">
+                <div className="w-px h-5 bg-gray-300"></div>
+                <Link href={`/${lang}/seller/login`} className="text-[#846b2b] hover:text-[#a38024] font-bold flex items-center gap-2 group">
+                  <span className="group-hover:-translate-y-0.5 transition-transform">{dict.nav.sellWithUs}</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+          <FloatingButton lang={lang} />
         </div>
       </div>
       </header>

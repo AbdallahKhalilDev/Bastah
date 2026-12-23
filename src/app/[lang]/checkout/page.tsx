@@ -363,10 +363,10 @@ function CheckoutContent({lang}:{lang:string}) {
             
             {shopSummaries.map((summary) => (
               <div key={summary.shop._id} className={`bg-white rounded-3xl p-6 shadow-sm border ${summary.error ? 'border-red-300 ring-1 ring-red-300' : 'border-gray-100'}`}>
-                <div className="flex justify-between items-center mb-4 pb-4 border-b border-gray-100">
+                <div className="flex flex-wrap justify-between items-center gap-2 mb-4 pb-4 border-b border-gray-100">
                   <div className="flex items-center gap-2">
                     <Store className="w-5 h-5 text-[#1a365d]" />
-                    <span className="font-bold text-gray-800">{summary.shop.name}</span>
+                    <span className="font-bold text-gray-800 [overflow-wrap:anywhere]">{summary.shop.name}</span>
                   </div>
                   <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-md font-bold">
                     {summary.items.length} {isAr ? 'منتج' : 'items'}
@@ -383,12 +383,12 @@ function CheckoutContent({lang}:{lang:string}) {
                     }
                   }}>{isAr ? 'إزالة منتجات هذا المتجر' : 'Remove this shop’s items'}</button></div>}
                 <div className="space-y-2 mb-4">
-                  <div className="flex justify-between text-sm text-gray-600">
+                  <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-600">
                     <span>{isAr ? 'المجموع الفرعي' : 'Subtotal'}</span>
                     <span className="font-bold">{summary.subtotal} ₪</span>
                   </div>
                   {deliveryMethod === 'delivery' && (
-                    <div className="flex justify-between text-sm text-gray-600">
+                    <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-600">
                       <span>{isAr ? 'رسوم التوصيل' : 'Delivery Fee'}</span>
                       <span className={`font-bold ${summary.error ? 'text-red-700' : 'text-slate-700'}`}>
                         {summary.feeText}
@@ -397,7 +397,7 @@ function CheckoutContent({lang}:{lang:string}) {
                   )}
                 </div>
 
-                <div className="pt-4 border-t border-dashed border-gray-200 flex justify-between items-center">
+                <div className="pt-4 border-t border-dashed border-gray-200 flex flex-wrap gap-2 justify-between items-center">
                   <span className="font-bold text-gray-800">{isAr ? 'إجمالي المتجر' : 'Shop Total'}</span>
                   <span className="text-xl font-black text-[#1a365d]">{summary.total === null ? '—' : summary.total + ' ₪'}</span>
                 </div>

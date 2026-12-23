@@ -43,7 +43,7 @@ export default async function ProductsPage({ params, searchParams }: {
           <p className="text-sm text-[#61738a]">{products.length ? (ar ? <>عرض <span className="font-bold text-[#1a365d] tabular-nums">{format(start)}–{format(end)}</span> من {format(total)} منتجًا</> : <>Showing <span className="font-bold text-[#1a365d] tabular-nums">{format(start)}–{format(end)}</span> of {format(total)} products</>) : (ar ? `${format(total)} منتج` : `${format(total)} products`)}</p>
           <span className="inline-flex items-center gap-2 text-xs sm:text-sm text-[#526780]"><ArrowDownWideNarrow className="h-4 w-4" strokeWidth={1.6} aria-hidden="true"/>{ar ? 'الأحدث أولًا' : 'Newest first'}</span>
         </div>
-        {products.length ? <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {products.length ? <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {products.map(product => <CatalogProductCard key={product._id} product={product} lang={lang}/>)}
         </div> : <div className="rounded-2xl border border-[#e1e8f0] bg-white py-16 px-5 text-center">
           <PackageOpen className="mx-auto mb-4 h-10 w-10 text-[#9aabc0]" strokeWidth={1.4} aria-hidden="true"/>

@@ -65,10 +65,10 @@ export default function SellerRegister({ params }: { params: Promise<{ lang: str
                   <div className="absolute -bottom-10 -start-10 size-52 rounded-full bg-[radial-gradient(circle,rgba(228,203,146,0.45)_1px,transparent_1.5px)] bg-[length:12px_12px] [mask-image:radial-gradient(ellipse,black_10%,transparent_70%)]" />
                   <div className="absolute bottom-10 end-10 size-2 rotate-45 rounded-[1px] bg-[#e4cb92]/50" />
                 </div>
-                <Store aria-hidden="true" strokeWidth={1.5} className="mb-4 size-10 rounded-xl bg-white/10 p-2.5 text-[#e4cb92]"/>
+                <Store aria-hidden="true" strokeWidth={1.5} className="mb-4 hidden size-10 lg:block rounded-xl bg-white/10 p-2.5 text-[#e4cb92]"/>
                 <h1 className="text-2xl font-extrabold leading-tight lg:text-4xl">{ar ? 'إنشاء حساب تاجر' : 'Create a seller account'}</h1>
-                <p className="mt-3 text-sm leading-6 text-blue-100">{ar ? 'أنشئ حسابك ومتجرك الأول في خطوة واحدة.' : 'Create your account and first shop in one step.'}</p>
-                <Link href={'/' + lang + '/seller/login'} className="mt-5 inline-flex min-h-11 items-center self-start rounded-xl bg-white px-4 text-sm font-bold text-[#1a365d] transition-colors hover:bg-blue-50">
+                <p className="mt-3 hidden text-sm leading-6 text-blue-100 lg:block">{ar ? 'أنشئ حسابك ومتجرك الأول في خطوة واحدة.' : 'Create your account and first shop in one step.'}</p>
+                <Link href={'/' + lang + '/seller/login'} className="mt-2 lg:mt-5 inline-flex min-h-11 items-center self-start rounded-xl bg-white px-4 text-sm font-bold text-[#1a365d] transition-colors hover:bg-blue-50">
                     {ar ? 'تسجيل دخول التاجر' : 'Seller sign-in'}
                 </Link>
             </header>

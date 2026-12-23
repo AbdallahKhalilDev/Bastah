@@ -59,7 +59,7 @@ export default function NewArrivals({ dict, lang }: { dict: Dictionary, lang: st
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+          className="grid grid-cols-1 min-[375px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
         >
           {products.map((product) => (
             <motion.div variants={itemVariants} key={product._id}>

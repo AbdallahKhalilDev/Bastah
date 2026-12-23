@@ -44,14 +44,14 @@ export default function SellerLoginPage({ params }: { params: Promise<{ lang: st
     : '');
 
   return (
-    <div className="bg-[#eef3f8] px-4 py-8 sm:px-6 sm:py-14">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[1.75rem] bg-white ring-1 ring-[#1a365d]/10 shadow-[0_20px_55px_-40px_rgba(26,54,93,0.5)] md:grid-cols-[3fr_2fr]">
-        <div className="min-w-0 px-6 py-8 text-[#1a365d] sm:px-12 sm:py-10">
-          <header className="mb-6">
-            <h1 className="text-3xl font-extrabold leading-tight">{isAr ? 'تسجيل دخول التاجر' : 'Seller sign-in'}</h1>
+    <div className="bg-[#eef3f8] px-3 py-4 sm:p-6 lg:py-10">
+      <div className="mx-auto grid max-w-xl lg:max-w-5xl overflow-clip rounded-[1.75rem] bg-white ring-1 ring-[#1a365d]/10 shadow-[0_20px_55px_-40px_rgba(26,54,93,0.5)] lg:grid-cols-[3fr_2fr]">
+        <div className="min-w-0 px-4 py-5 text-[#1a365d] sm:px-12 sm:py-10">
+          <header className="mb-4 sm:mb-6">
+            <h1 className="text-2xl sm:text-3xl font-extrabold leading-tight">{isAr ? 'تسجيل دخول التاجر' : 'Seller sign-in'}</h1>
             <p className="mt-2 text-sm leading-6 text-slate-600">{isAr ? 'ادخل إلى لوحة البائع لإدارة عروض متجرك وطلباته.' : 'Sign in to manage your shop’s offers and orders.'}</p>
           </header>
-          <form onSubmit={handleSubmit} aria-busy={isLoading} className="space-y-4">
+          <form onSubmit={handleSubmit} aria-busy={isLoading} className="space-y-3 sm:space-y-4">
             {message && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{message}</p>}
             <div>
               <label htmlFor="seller-email" className="mb-1.5 block text-sm font-medium">{isAr ? 'البريد الإلكتروني' : 'Email address'}</label>

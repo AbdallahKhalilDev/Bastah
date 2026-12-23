@@ -87,7 +87,22 @@
 @media (prefers-reduced-motion: reduce) {
  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
-html:has(#market-menu[open]) { overflow: hidden; }
+html:has(:is(#market-menu, #bastah-chat)[open]) { overflow: hidden; }
+#bastah-chat {
+  bottom: auto;
+  top: calc(var(--chat-top, 0px) + var(--chat-height, 100dvh) / 2);
+  transform: translateY(-50%);
+  height: min(34rem, var(--chat-height, 100dvh) - 1rem);
+  max-height: none;
+  container-type: size;
+}
+@container (height < 26rem) {
+  #bastah-chat .chat-hint { display: none; }
+}
+@media (min-width: 64rem) and (min-height: 42rem) {
+  .market-header { position: sticky; }
+  html:has(.market-header) { scroll-padding-top: 10rem; }
+}
 button:not(:disabled), a, select { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .5; }
 :focus-visible {
@@ -98,11 +113,29 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 /* The shop search wrapper supplies the visible focus ring for its input. */
 #shop-product-search:focus-visible { outline: none; box-shadow: none; }
 
-@media (width < 48rem) {
-  body:has([data-product-cart-bar]) {
-    --product-bar-clearance: calc(5rem + env(safe-area-inset-bottom, 0px));
-    padding-bottom: var(--product-bar-clearance);
+@media (width < 48rem) and (height >= 32rem) {
+  [data-product-cart-bar] {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin-inline: -1rem;
+    padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom));
+    border-top: 1px solid #e2e8f0;
+    background: white;
+    box-shadow: 0 -8px 18px -14px #1a365d66;
   }
+  html:has([data-product-cart-bar]) {
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+}
+@media (width < 48rem) {
+  :where(input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color]), textarea, select) {
+    font-size: max(1rem, 16px);
+    min-height: 2.75rem;
+  }
+}
+@media (height < 42rem) {
+  .cart-summary { position: static; }
 }
 
 @media print {
