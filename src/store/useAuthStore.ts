@@ -20,7 +20,7 @@ interface AuthState {
     isAuthenticated: boolean;
     isLoading: boolean;
     error: string | null;
-    login: (data: Credentials, portal?: 'customer' | 'seller' | 'admin') => Promise<void>;
+    login: (data: Credentials, portal?: 'customer' | 'seller') => Promise<User['role']>;
     register: (data: Credentials & {
         name: string;
         phone: string;
@@ -53,14 +53,15 @@ export const useAuthStore = create<AuthState>()(persist((set, get) => ({
             const { data } = await auth.post<{
                 token: string;
                 user: User;
-            }>(portal === 'customer' ? '/auth/login' : '/auth/' + portal + '/login', credentials);
+            }>(portal === 'seller' ? '/auth/seller/login' : '/auth/login', credentials);
             if (attempt !== generation)
                 throw new Error('Session changed');
-            if (!data.token)
-                throw new Error('Invalid login response');
-            if (!data.user || data.user.role !== portal)
+            const role = data.user?.role;
+            const allowed = portal === 'seller' ? role === 'seller' : role === 'customer' || role === 'admin';
+            if (!data.token || !allowed)
                 throw new Error('Invalid login response');
             set({ token: data.token, user: data.user, isAuthenticated: true, isLoading: false });
+            return role;
         }
         catch (error) {
             if (attempt === generation)

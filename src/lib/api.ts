@@ -125,7 +125,7 @@ api.interceptors.response.use(response => response, error => {
             const message = errorMessage(error);
             if (message) sessionStorage.setItem('bastah-session-message', message);
             useAuthStore.getState().logout();
-            window.location.replace('/' + lang + (role === 'seller' || role === 'admin' ? '/' + role + '/login' : '/auth?mode=login'));
+            window.location.replace('/' + lang + (role === 'seller' ? '/seller/login' : '/auth?mode=login'));
         }
     }
     return Promise.reject(error);

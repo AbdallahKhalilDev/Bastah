@@ -1,6 +1,4 @@
-import FloatingButton from "@/components/layout/FloatingButton";
-import Footer from "@/components/layout/Footer";
-import Navbar from "@/components/layout/Navbar";
+import MarketplaceFrame from "@/components/layout/MarketplaceFrame";
 import NotificationListener from '@/components/notifications/NotificationListener';
 import { getDictionary } from "@/i18n/dictionaries";
 import type { Metadata } from "next";
@@ -50,12 +48,7 @@ export default async function RootLayout({
         <NextTopLoader color="#1a365d" showSpinner={false} shadow="0 0 10px #1a365d,0 0 5px #1a365d" />
         <Toaster position="bottom-center" />
         <NotificationListener />
-        <Navbar dict={dict} lang={lang} />
-        <main className="marketplace-background flex-1">
-          {children}
-        </main>
-        <Footer dict={dict} lang={lang} />
-        <FloatingButton dict={dict} lang={lang} />
+        <MarketplaceFrame dict={dict} lang={lang}>{children}</MarketplaceFrame>
         </MotionPreferences>
       </body>
     </html>

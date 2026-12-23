@@ -26,8 +26,8 @@ export default function LoginForm({ dict, isAr, lang }: LoginFormProps) {
     e.preventDefault();
     clearError();
     try {
-      await login({ email, password });
-      router.replace(afterCustomerLogin(lang, window.location.search));
+      const role = await login({ email, password });
+      router.replace(role === 'admin' ? '/' + lang + '/admin/dashboard' : afterCustomerLogin(lang, window.location.search));
     } catch {
       // Error is handled by store
     }

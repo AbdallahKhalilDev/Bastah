@@ -44,6 +44,21 @@ test('temporary account failure preserves token; unauthorized account clears it'
  store.setState({token:'A'});let pending=store.getState().loadUser();t.requests[0].reject(new Error('offline'));await pending;assert.equal(store.getState().token,'A');assert.equal(store.getState().isLoading,false);
  pending=store.getState().loadUser();t.requests[1].reject({isAxiosError:true,response:{status:401}});await pending;assert.equal(store.getState().token,null);
 });
+test('shared login accepts customers and admins while seller login stays separate',async()=>{
+ for(const [portal,role,allowed] of [
+  [undefined,'admin',true],[undefined,'customer',true],[undefined,'seller',false],
+  [undefined,'unknown',false],['seller','seller',true],['seller','admin',false],['seller','customer',false]
+ ]){
+  const t=transport(),store=runtime({axios:t.axios}).load('src/store/useAuthStore.ts').useAuthStore;
+  const pending=store.getState().login({email:'test@example.org',password:'test'},portal);
+  assert.equal(t.requests[0].url,portal==='seller'?'/auth/seller/login':'/auth/login');
+  t.requests[0].resolve({data:{token:'A',user:{role}}});
+  if(allowed)assert.equal(await pending,role);
+  else await assert.rejects(pending,/Invalid login response/);
+  assert.equal(store.getState().isAuthenticated,allowed);
+  assert.equal(store.getState().token,allowed?'A':null);
+ }
+});
 test('login rejects a token without a user',async()=>{
  const t=transport(),store=runtime({axios:t.axios}).load('src/store/useAuthStore.ts').useAuthStore;
  const pending=store.getState().login({email:'test@example.com',password:'password'});t.requests[0].resolve({data:{token:'A'}});await assert.rejects(pending,/Invalid login response/);assert.equal(store.getState().isAuthenticated,false);

@@ -41,7 +41,7 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
-  const { isAuthenticated, user, loadUser } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
 
   // Close notifications dropdown when clicking outside
   useEffect(() => {
@@ -54,17 +54,14 @@ export default function Navbar({ dict, lang }: { dict: Dictionary, lang: string 
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  useEffect(() => {
 
-    loadUser(); // Load user on mount if token exists
-  }, [loadUser]);
 
   // Fetch cart when authenticated state changes
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && user?.role === 'customer') {
       void fetchCart().catch(()=>{});
     }
-  }, [isAuthenticated, fetchCart]);
+  }, [isAuthenticated, user?.role, fetchCart]);
 
   useEffect(() => {
     getCategories().then(setCategories).catch(console.error);

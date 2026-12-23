@@ -38,11 +38,12 @@ export default function AccountForm({id,ar,onSaved,onClose}:{id:string;ar:boolea
     }catch(e){setError(errorMessage(e));}finally{setBusy(false);}
   }
   function field(name:string,label:string,type='text',value=''){
-    return <label className="block">{label}<input required type={type} name={name} defaultValue={value} autoComplete={type==='password'?'new-password':'off'} minLength={type==='password'?6:undefined} className="mt-1 block w-full rounded-lg border p-2"/></label>;
+    return <label className="block">{label}<input required type={type} name={name} defaultValue={value} autoComplete={type==='password'?'new-password':'off'} minLength={type==='password'?6:undefined} className="mt-1 block w-full rounded-lg border border-slate-200 bg-slate-50 p-2"/></label>;
   }
   const save=<button disabled={busy} className="rounded bg-[#1a365d] px-4 py-2 text-white">{ar?'حفظ':'Save'}</button>;
   const shopFields=<>{field('shopName',ar?'اسم المتجر':'Shop name')}{field('shopPhone',ar?'هاتف المتجر':'Shop phone','tel')}<DeliveryZonesInput ar={ar}/></>;
-  return <section className="space-y-4 rounded-xl border bg-white p-4"><button onClick={onClose} className="underline">{ar?'إغلاق':'Close'}</button>
+  return <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"><div className="flex items-center justify-between"><h2 className="font-bold">{creating?(ar?'حساب جديد':'New account'):(ar?'تفاصيل الحساب':'Account details')}</h2><button onClick={onClose} className="text-sm underline">{ar?'إغلاق':'Close'}</button></div>
+    {!record&&!creating&&!error&&<p role="status">{ar?'جارٍ التحميل…':'Loading…'}</p>}
     {error && <p role="alert">{error} {!record && !creating && <button onClick={()=>setVersion(v=>v+1)}>{ar?'إعادة المحاولة':'Retry'}</button>}</p>}
     {(creating || record) && <form onSubmit={e=>void submit(e,'account')} className="grid gap-3 sm:grid-cols-2">
       {field('name',ar?'الاسم':'Name','text',record?.user.name)}
