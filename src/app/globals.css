@@ -88,6 +88,10 @@
  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 html:has(:is(#market-menu, #bastah-chat)[open]) { overflow: hidden; }
+@keyframes assistant-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
 #bastah-chat {
   bottom: auto;
   top: calc(var(--chat-top, 0px) + var(--chat-height, 100dvh) / 2);

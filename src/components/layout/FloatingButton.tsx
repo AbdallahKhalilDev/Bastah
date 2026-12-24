@@ -98,9 +98,12 @@ export default function FloatingButton({ lang }: { lang: string }) {
       <button type="button" aria-haspopup="dialog" aria-expanded={isOpen} aria-controls="bastah-chat"
         aria-label={isAr ? 'فتح مساعد بسطة' : 'Open Bastah assistant'}
         onClick={() => {dialog.current?.showModal(); setIsOpen(true);}}
-        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#6b705c] text-sm font-bold text-white hover:bg-[#565b49] sm:px-3">
-        <Bot size={21} aria-hidden="true"/>
-        <span className="hidden sm:inline">{isAr ? 'مساعد بسطة' : 'Bastah AI'}</span>
+        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#6b705c] text-sm font-bold text-white hover:bg-[#565b49] sm:px-3
+          lg:fixed lg:end-6 lg:bottom-6 lg:z-50 lg:size-14 lg:rounded-full lg:shadow-lg lg:transition lg:active:scale-95
+          lg:motion-safe:hover:scale-105 lg:motion-safe:hover:rtl:-rotate-15 lg:motion-safe:hover:ltr:rotate-15
+          lg:motion-safe:animate-[assistant-float_2s_ease-in-out_infinite] lg:hover:[animation-play-state:paused] lg:focus-visible:[animation-play-state:paused]">
+        <Bot size={21} className="lg:size-6" aria-hidden="true"/>
+        <span className="hidden sm:max-lg:inline">{isAr ? 'مساعد بسطة' : 'Bastah AI'}</span>
       </button>
       <dialog id="bastah-chat" ref={dialog} aria-labelledby="chat-title" onClose={() => setIsOpen(false)}
         onClick={e => { if(e.target === e.currentTarget) dialog.current?.close(); }}
